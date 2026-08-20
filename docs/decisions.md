@@ -84,6 +84,9 @@ not named or linked.
 
 ## 2026-06-10 — Pre-flight (SEP-1862) stays core
 
+> **Superseded** by the 2026-12-21 entry "Pre-flight (SEP-1862) incubates as a
+> runtime-annotations extension". Kept for history.
+
 **Decision.** These extensions are response-level and do not depend on Tool
 Resolution. SEP-1862 remains a core/Standards-Track protocol change.
 
@@ -186,3 +189,31 @@ local policy, is optional and supplied by scheme authors or hosts. These are
 breaking changes, so SEP-2133 requires a new identifier. This revises the
 2026-06-16 "emit both" decision: emitting `basic.v1` alongside a richer scheme
 is now a scheme-level recommendation, not an extension requirement.
+
+## 2026-12-21 — Pre-flight (SEP-1862) incubates as a runtime-annotations extension
+
+**Decision.** Supersedes the 2026-06-10 "Pre-flight (SEP-1862) stays core"
+entry. Pre-flight is now incubated here as the experimental
+[`io.modelcontextprotocol/tool-resolution`](../specification/draft/tool-resolution.mdx)
+extension, whose single job is to surface **runtime annotations**: annotations
+resolved for one specific tool call. It adds an extension-defined
+`tools/resolve` method, negotiated through `ClientCapabilities.extensions` and
+`ServerCapabilities.extensions`, and opted into per tool under namespaced
+`Tool._meta`. The result returns core `ToolAnnotations` resolved for the call;
+this baseline needs no other extension. If the client has also negotiated
+[`primitive-annotations`](../specification/draft/primitive-annotations.mdx),
+the result MAY also carry that extension's envelope with resolved schemes,
+limited to schemes the client declared it reads. This is an optional
+composition: `tool-resolution` does not depend on `primitive-annotations`. The
+result never returns a replacement `Tool`, and static definition annotations
+remain the conservative fallback.
+
+**Rationale.** SEP-2133 lets extensions define new methods as well as `_meta`
+fields, and stateless per-request capabilities give a clean negotiation path,
+so the 2026-05-28 view that pre-flight needs a core change no longer holds for
+incubation. Keeping `ToolAnnotations` as the baseline means classic annotations
+work everywhere, and composing with primitive-annotations lets any definition
+scheme be resolved per call without a new envelope. A metadata-only result
+answers the SEP-1862 review concern that a returned `Tool` could change
+`inputSchema` after arguments were chosen. Graduation to core is still possible
+through a later SEP once implementations validate the design.

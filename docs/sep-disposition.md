@@ -83,11 +83,21 @@ semantics forward, with SEP-2061 preserved as the origin and credit.
 
 ### SEP-1862 — Tool Resolution (pre-flight checks)
 
-**Proposed:** **stays Standards Track / core.** The 2026-05-28 IG meeting
-concluded pre-flight checks are inherently a protocol-level change, not an
-extension. These extensions are deliberately **response-level** (`_meta` on
-results, static `ToolAnnotations`) and do **not** depend on 1862. They compose
-with it if it lands, but do not block on it.
+**Current (2026-12-21):** **incubated as an experimental extension.** Pre-flight
+is adapted into
+[`io.modelcontextprotocol/tool-resolution`](../specification/draft/tool-resolution.mdx),
+a runtime-annotations extension that adds the `tools/resolve` method. It
+returns core `ToolAnnotations` resolved for one call and, only when the client
+has also negotiated `primitive-annotations`, MAY return resolved schemes the
+client reads. It does not depend on `primitive-annotations`. Static annotations
+remain the conservative fallback. See the 2026-12-21 entry in
+[decisions.md](./decisions.md).
+
+**Previously (2026-06-10, superseded):** stays Standards Track / core. The
+2026-05-28 IG meeting concluded pre-flight checks were inherently a
+protocol-level change, not an extension, and the other extensions here were
+kept response-level with no dependency on 1862. SEP-2133 now lets extensions
+define methods, so pre-flight can be tested as an extension first.
 
 ### Other related SEPs (not owned here)
 
@@ -104,7 +114,7 @@ with it if it lands, but do not block on it.
 | :-- | :-- | :-- | :-- |
 | 1913 | Trust & Sensitivity Annotations | Umbrella thread; schema moves to extensions | `data-labels` (+ `schemes/`) |
 | 2061 | Action Security Metadata | **Closed 2026-06-13**; lives as extension | `action-metadata` |
-| 1862 | Tool Resolution (pre-flight) | Stays core / Standards Track | — (composes, no dependency) |
+| 1862 | Tool Resolution (pre-flight) | Incubated as an extension (2026-12-21; previously "stays core") | `tool-resolution` |
 | 1984 | Comprehensive Tool Annotations | IG discussion item | — |
 | 2417 | Model Preferences for Tools | IG discussion item | — |
 | 2787 | Tool Call Attestation | Candidate `evidenceRef` scheme | (future) |
