@@ -27,7 +27,7 @@ describing one label or explicitly reporting that no label is assigned:
 | Field | Type | Meaning |
 | :--- | :--- | :--- |
 | `labelId` | GUID string or JSON `null`, required | The sensitivity label identifier, or `null` when the producer has confirmed that the source has no Purview label. The string `"null"` is not valid. |
-| `tenantId` | GUID string, required | For a label, its one issuing tenant, which may differ from the file's hosting tenant or the caller's tenant. When `labelId` is `null`, the tenant whose source was checked for a label; there is no issuing tenant in that case. |
+| `tenantId` | GUID string, required | The tenant whose label applies: the tenant of the identity through which the service accessed the content. Labels issued by other tenants are foreign to that service and are not reported. |
 
 The value carries only what is needed to resolve the label with Purview, and
 consumers always resolve it. Display names, parent labels, priority, and
@@ -35,7 +35,7 @@ other properties come from the tenant's label catalog at resolution time,
 not from the wire. (Other authority schemes may choose to carry more; see the
 [authority-issued labels pattern](../authority-labels/index.md).)
 
-Use the `sensitivityLabelId` and `tenantId` from [Microsoft Graph v1.0 `driveItem: extractSensitivityLabels`](https://learn.microsoft.com/en-us/graph/api/driveitem-extractsensitivitylabels?view=graph-rest-1.0),
+Use the native tenant's `sensitivityLabelId` and `tenantId` from [Microsoft Graph v1.0 `driveItem: extractSensitivityLabels`](https://learn.microsoft.com/en-us/graph/api/driveitem-extractsensitivitylabels?view=graph-rest-1.0),
 or the label GUID and `SiteId` in [Microsoft Information Protection metadata](https://learn.microsoft.com/en-us/information-protection/develop/concept-mip-metadata).
 Do not substitute a name, parent label, or label group for the pair.
 
@@ -45,7 +45,7 @@ A host resolves the pair through a trusted tenant catalog or configured
 policy mapping. A customer can change a label's meaning at its source, so the
 host should use the current definition at decision time rather than treat
 an earlier definition as a standing decision. It should also consider whether
-it trusts the producer's assignment. A missing, foreign, unresolved,
+it trusts the producer's assignment. A missing, unresolved,
 or untrusted label is not public; apply local restrictive policy when the
 label cannot be used. The label is a source claim, not an access grant or a
 replacement for Purview encryption, usage rights, or policy enforcement.
@@ -89,19 +89,18 @@ failure to label and reject the content. A producer can also fail the whole
 request rather than return content it could not label, as
 [Fabric IQ MCP does](https://github.com/modelcontextprotocol/experimental-ext-tool-annotations/issues/16#issuecomment-7848635869).
 
-## Attachment and multiple labels
+## Attachment
 
 Use result metadata only for a label that applies to the whole result. Use
 content-block metadata for excerpts from differently labelled sources. Where
 both result and block labels apply, evaluate both; the block does not override
-the result label. Do not choose a highest priority across tenant catalogs or
-pretend that an excerpt from several sources has one source label.
+the result label.
 
-Graph can return multiple labels, including labels from different tenants.
-This candidate object cannot represent multiple labels on the same item. Use
-separate blocks for separate sources; if multiple labels still apply to one
-item, do not silently select one. Omit the ambiguous entry and apply
-restrictive local policy. An encoding that preserves all identities is open.
+Each item has one label, or none. A user accesses content through an identity
+in one tenant, and the service applies that tenant's (native) label and
+ignores labels from other tenants. A file may still carry labels from
+other tenants, and Graph can return them, but the producer reports only the
+native one. If the native tenant has no label on the item, emit `labelId: null`.
 
 ## Fallback through generic schemes
 
