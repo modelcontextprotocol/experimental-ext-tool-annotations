@@ -9,12 +9,13 @@ title: Microsoft Purview sensitivity labels (data-labelling scheme)
 **Scheme identifier:** `label.purview.v1`
 
 This draft follows the [authority-issued labels pattern](../authority-labels/index.md).
-It lets an MCP server identify the Purview sensitivity label on a SharePoint
-or OneDrive source so a receiving host can apply its own handling policy.
+It lets an MCP server identify the Purview sensitivity label on the content it
+returns, from any Purview-labelled source (for example SharePoint, OneDrive,
+or Fabric), so a receiving host can apply its own handling policy.
 
 ## Identity and payload
 
-The candidate inline value under `schemes["label.purview.v1"]` is an object
+The value under `schemes["label.purview.v1"]` is an object
 describing one label or explicitly reporting that no label is assigned:
 
 ```json
@@ -41,13 +42,16 @@ Do not substitute a name, parent label, or label group for the pair.
 
 ## Resolution and authorization
 
-A host resolves the pair through a trusted tenant catalog or configured
-policy mapping. A customer can change a label's meaning at its source, so the
-host should use the current definition at decision time rather than treat
-an earlier definition as a standing decision. It should also consider whether
-it trusts the producer's assignment. A missing, unresolved,
-or untrusted label is not public; apply local restrictive policy when the
-label cannot be used. The label is a source claim, not an access grant or a
+A host resolves the pair against the label catalog of `tenantId`, using its
+own credentials in that tenant or a policy mapping configured by that
+tenant's administrators. A customer can change a label's meaning at its
+source, so the host should use the current definition at decision time
+rather than treat an earlier definition as a standing decision. A host that
+cannot resolve the label (for example, it has no access to that tenant's
+catalog) MUST NOT treat the content as public; it rejects the content or
+applies restrictive local policy. Hosts should rely on labels only from
+servers they have configured as trusted for that tenant. The label is a
+source claim, not an access grant or a
 replacement for Purview encryption, usage rights, or policy enforcement.
 For example, the host can block, redact, or route an excerpt under local
 policy before sending it to a model or another tool, or storing it in a log.
@@ -62,31 +66,27 @@ Before returning text from protected content, the emitter must enforce the
 applicable policy and check the current requester's
 [`EXTRACT` usage right](https://learn.microsoft.com/en-us/purview/rights-management-usage-rights)
 when the protection requires it. Being able to open or view a file does not
-by itself authorize extraction. If extraction is disallowed or the server
-cannot establish rights or decrypt the content (including
-[Double Key Encryption](https://learn.microsoft.com/en-us/purview/double-key-encryption)),
-withhold the text; do not pass through encrypted file bytes.
+by itself authorize extraction. Never pass through encrypted file bytes.
 
 ## Label discovery and tool errors
 
 - **Unlabeled:** Emit `labelId: null` with the source tenant ID only when
   Purview reports that the source has no label. `null` is not a public label
   or permission to release content.
-- **Content cannot be returned:** When the server cannot return content (for
-  example, the requester lacks the `EXTRACT` right, the file uses Double Key
-  Encryption, or the requester lacks usage rights), return an MCP tool error
-  (`isError: true`) rather than a labelled result without content. The
-  scheme has no field for withholding reasons.
-- **Failed or unsupported discovery:** Return a tool error, or omit the value
-  for that item. For example, Graph documents a `fileDoubleKeyEncrypted`
-  error.
+- **Content cannot be returned:** When extraction is disallowed or the server
+  cannot establish rights or decrypt the content (for example, the requester
+  lacks the `EXTRACT` right or other usage rights, or the file uses
+  [Double Key Encryption](https://learn.microsoft.com/en-us/purview/double-key-encryption)),
+  return an MCP tool error (`isError: true`). The scheme has no field for
+  withholding reasons.
+- **Label discovery fails or is unsupported:** Return an MCP tool error.
 
 As the [authority-issued labels pattern](../authority-labels/index.md)
 recommends, a valid value (a GUID or `null`, with a tenant ID) means the
 producer checked for a label. A consumer that needs to know whether content
 has a label, and which one, can treat a missing or malformed value as a
-failure to label and reject the content. A producer can also fail the whole
-request rather than return content it could not label, as
+failure to label and reject the content. Producers should fail the request
+rather than return content they could not label, as
 [Fabric IQ MCP does](https://github.com/modelcontextprotocol/experimental-ext-tool-annotations/issues/16#issuecomment-7848635869).
 
 ## Attachment
