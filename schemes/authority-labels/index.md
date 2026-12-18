@@ -44,13 +44,12 @@ mutable policy onto the wire.
   content whose scheme value is missing or invalid. A producer that cannot
   determine the label can instead fail the request rather than return the
   content.
-- **Report failures as tool errors.** If content cannot be returned (for
-  example, the requester lacks rights to it), return an MCP tool error rather
-  than a label without content. A label describes content that is returned.
-- **Carry decisions, not static rights.** Usage rights depend on the requester
-  and request. The server applies the applicable policy before disclosing
-  content. If it reports a decision, the decision is for that request, not
-  an entitlement a consumer can replay or apply to other content.
+- **Enforce usage rights, and report failures as tool errors.** Usage rights
+  depend on the requester and request, so the server enforces them before
+  returning content; labels never carry rights. If content cannot be returned
+  (for example, the requester lacks rights to it), return an MCP tool error
+  rather than a label without content. A label describes content that is
+  returned.
 - **Keep scope and combination explicit.** Put labels on content items when
   sources differ, and at result level only when the label applies to the whole
   result. Do not rank or collapse labels from different authorities unless
@@ -75,8 +74,8 @@ This pattern draws on Matt Leonard's original authority-label proposal
    schemes as a fallback?
 3. What valid value means the authority reports no label, so that a missing
    or malformed value signals a failure to label?
-4. Who checks usage rights for the current requester, and what decision, if
-   any, may be disclosed without releasing protected content? What separate
-   authorization limits which agents or harnesses may receive it?
+4. Who checks usage rights for the current requester before content is
+   returned? What separate authorization limits which agents or harnesses
+   may receive it?
 5. Where does a label attach, and how are multiple labels, mixed sources, and
    result-level and item-level labels handled?
