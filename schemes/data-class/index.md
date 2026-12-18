@@ -2,30 +2,25 @@
 title: Data classification (data-labelling scheme)
 ---
 
-> ⚠️ **Experimental scheme skeleton.** This is one **data-labelling scheme** that
-> fills the [`trust-annotations`](../specification/draft/trust-annotations.mdx)
-> `evidenceRef` slot via `type: "data-class.v1"`. It is **not** an MCP extension
-> and **not** a sibling of the extensions — it is the home for the richer
-> classification taxonomy that the extension's coarse `sensitive` boolean
-> deliberately leaves out. See [Why a scheme](#why-a-scheme-not-a-wire-field).
+> ⚠️ **Experimental scheme skeleton.** An optional example scheme for the
+> [`data-labels`](../../specification/draft/data-labels.mdx) extension. Clients and
+> servers do not need to support it. Not an MCP extension.
 
-**Scheme** — fills `trust-annotations`'s `evidenceRef` slot, selected by
-`evidenceRef.type == "data-class.v1"`. Not an extension.
+**Scheme identifier:** `data-class.v1`
 
 ## Abstract
 
-This scheme defines `data-class.v1`, an entry for the `trust-annotations`
-`evidenceRef` slot that carries a **structured data classification**: a coarse
+This scheme defines `data-class.v1`, a `data-labels` scheme that carries a **structured data classification**: a coarse
 sensitivity level plus zero or more regulatory scopes and optional org-defined
-labels. It is the structured counterpart to the extension's single
-`sensitive: boolean`, for deployments that need to express *which* regulated
+labels. It is the structured counterpart to the coarse
+[`basic.v1`](../basic/index.md) `sensitive` flag, for deployments that need to express *which* regulated
 category a result falls under (e.g. HIPAA, GDPR, PCI-DSS) without putting that
 taxonomy on the wire for every server.
 
 ## Why a scheme, not a wire field
 
-The `trust-annotations` extension keeps only `sensitive: boolean` on the wire.
-That coarse signal is universally client-actionable and cheap, and — critically
+The earlier `trust-annotations` draft kept only `sensitive: boolean` on the wire
+(now the [`basic.v1`](../basic/index.md) scheme). That coarse signal is universally client-actionable and cheap, and — critically
 — it cannot become wrong as regulation changes. A richer classification was
 asked for repeatedly in review, in three different shapes:
 
@@ -54,16 +49,16 @@ necessary, GDPR purpose limitation, PCI-DSS storage rules). The boolean cannot
 carry that, and encoding it inline would force every server and client to agree
 on a regulatory taxonomy. This scheme lets a server that already knows the
 classification (a healthcare record store, a payments API) attach it as evidence,
-while a client that does not implement the scheme still sees `sensitive: true`.
+while a client that does not implement the scheme can still read `basic.v1` if
+the producer also emits it.
 
 ## Specification
 
 ### Scheme identity
 
-A `data-class.v1` record is selected by `evidenceRef.type == "data-class.v1"` on
-a `trust-annotations` annotation whose `sensitive` is `true`. The
-`digest`/`canonicalization` pair over the record is required exactly as for any
-other scheme.
+The record is carried under the `data-class.v1` key of the `data-labels`
+`schemes` object, inline. Absence of the record is not a claim that data is
+unclassified or public.
 
 ### Payload (skeleton)
 
@@ -89,14 +84,11 @@ The record is a JSON object. Shapes below are **open questions**, not settled:
 - `policyRef` — optional pointer to the policy that defines the classes, so the
   record is interpretable by a host that hasn't pre-agreed the vocabulary.
 
-### Graceful degradation
+### Combining with other schemes
 
-A client that does not implement `data-class.v1` ignores the record and relies on
-the `trust-annotations` `sensitive` boolean, which remains meaningful on its own.
-The scheme only ever *refines* the boolean; it never contradicts it (a
-`data-class.v1` record only appears where `sensitive` is already `true`). Because
-the boolean is the lowest-common-denominator floor, a producer of this scheme
-SHOULD emit **both** the boolean and the record, never the record alone.
+A client that does not implement `data-class.v1` ignores it. A producer MAY also
+emit [`basic.v1`](../basic/index.md) with `sensitive: true` for any class above
+`public`, so clients that only read that scheme still get a coarse signal.
 
 ## Producer / consumer
 
@@ -114,8 +106,8 @@ SHOULD emit **both** the boolean and the record, never the record alone.
 - Do `regulatory` and `labels` overlap enough to collapse into one open-string
   list, or are "named regime" and "org-defined tag" usefully distinct?
 - Should `data-class.v1` ever be expressible **on the wire** as a structured
-  escape hatch (tracked in [open-questions.md](../docs/open-questions.md)),
-  or is keeping it strictly behind `evidenceRef` the right boundary?
+  escape hatch (tracked in [open-questions.md](../../docs/open-questions.md)),
+  or is a scheme the right boundary?
 - How does this relate to SEP-2061's `DataClass` / `RegulatoryScope` — is this
   scheme the migration target for that work, or a parallel encoding?
 
@@ -123,3 +115,4 @@ SHOULD emit **both** the boolean and the record, never the record alone.
 
 - **2026-06-16** — Initial skeleton. Payload shapes are candidates pending the
   open questions above.
+- **2026-12-18** — Re-pointed at the `data-labels` extension: carried inline under the `data-class.v1` key.
