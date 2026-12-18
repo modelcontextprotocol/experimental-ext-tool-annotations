@@ -35,6 +35,20 @@
           }
         }
       }
+    },
+    {
+      "type": "text",
+      "text": "Agenda excerpt from an unlabeled file.",
+      "_meta": {
+        "io.modelcontextprotocol/data-labels": {
+          "schemes": {
+            "label.purview.v1": {
+              "labelId": null,
+              "tenantId": "22222222-2222-4222-8222-222222222222"
+            }
+          }
+        }
+      }
     }
   ]
 }

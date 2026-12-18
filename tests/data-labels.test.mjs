@@ -141,13 +141,17 @@ test("per-block Purview and FIDES labels remain independent", async () => {
         labelId: "33333333-3333-4333-8333-333333333333",
         tenantId: "22222222-2222-4222-8222-222222222222",
       },
+      {
+        labelId: null,
+        tenantId: "22222222-2222-4222-8222-222222222222",
+      },
     ],
   );
   const fides = readLabels(result, ["ifc.fides.v1"]);
   assert.deepEqual(
-    fides.items.map((i) => i["ifc.fides.v1"].confidentiality),
-    ["private", "public"],
+    fides.items.map((i) => i["ifc.fides.v1"]?.confidentiality),
+    ["private", "public", undefined],
   );
-  assert.deepEqual(readLabels(result, ["basic.v1"]).items, [{}, {}]);
-  assert.deepEqual(readLabels(result, []).items, [{}, {}]);
+  assert.deepEqual(readLabels(result, ["basic.v1"]).items, [{}, {}, {}]);
+  assert.deepEqual(readLabels(result, []).items, [{}, {}, {}]);
 });

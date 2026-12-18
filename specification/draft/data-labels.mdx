@@ -134,9 +134,10 @@ are owned entirely by that scheme.
 - Different schemes on the same object are independent. No scheme's value
   overrides, refines, or invalidates another's unless both schemes say so.
 
-Per-block labels let one result mix differently labelled items. Here each
-content block carries a [Purview sensitivity label](../../schemes/purview/index.md)
-alongside an independent `ifc.fides.v1` confidentiality label:
+Per-block labels let one result mix differently labelled items. Here two
+blocks carry [Purview sensitivity labels](../../schemes/purview/index.md)
+alongside independent `ifc.fides.v1` labels. The third explicitly reports
+an unlabeled source without making a confidentiality claim:
 
 ```json
 {
@@ -167,6 +168,20 @@ alongside an independent `ifc.fides.v1` confidentiality label:
               "tenantId": "22222222-2222-4222-8222-222222222222"
             },
             "ifc.fides.v1": { "integrity": "trusted", "confidentiality": "public" }
+          }
+        }
+      }
+    },
+    {
+      "type": "text",
+      "text": "Agenda excerpt from an unlabeled file.",
+      "_meta": {
+        "io.modelcontextprotocol/data-labels": {
+          "schemes": {
+            "label.purview.v1": {
+              "labelId": null,
+              "tenantId": "22222222-2222-4222-8222-222222222222"
+            }
           }
         }
       }
