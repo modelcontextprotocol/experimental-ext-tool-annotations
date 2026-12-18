@@ -62,10 +62,12 @@ preference:
 - **(C)** Close 1913 outright and open three fresh Extensions Track SEPs. Loses
   the discussion history's continuity; not preferred.
 
-**Moved into extensions:** `trust-annotations`, `action-metadata`.
-**Moved into `schemes/`:** the IFC/FIDES work, as one data-labelling **scheme**
-(`ifc.fides.v1`) that fills the `trust-annotations` `evidenceRef` slot — not an
-extension and not a sibling of the two above.
+**Moved into extensions:** `data-labels` (which superseded `trust-annotations`
+on 2026-12-18), `action-metadata`.
+**Moved into `schemes/`:** the IFC/FIDES work (`ifc.fides.v1`), the data
+classification taxonomy (`data-class.v1`) and the `sensitive`/`untrusted` flags
+(`basic.v1`), as optional data-labelling **schemes** carried by `data-labels` —
+not extensions.
 **Parked on the umbrella:** `maliciousActivityHint`,
 session-level propagation rules. See [open-questions.md](./open-questions.md).
 
@@ -100,7 +102,7 @@ with it if it lands, but do not block on it.
 
 | SEP | Title | Proposed disposition | Extension home |
 | :-- | :-- | :-- | :-- |
-| 1913 | Trust & Sensitivity Annotations | Umbrella thread; schema moves to extensions | `trust-annotations` (+ `schemes/ifc-fides`) |
+| 1913 | Trust & Sensitivity Annotations | Umbrella thread; schema moves to extensions | `data-labels` (+ `schemes/`) |
 | 2061 | Action Security Metadata | **Closed 2026-06-13**; lives as extension | `action-metadata` |
 | 1862 | Tool Resolution (pre-flight) | Stays core / Standards Track | — (composes, no dependency) |
 | 1984 | Comprehensive Tool Annotations | IG discussion item | — |

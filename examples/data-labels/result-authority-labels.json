@@ -1,0 +1,41 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "Q3 forecast summary from the finance workspace.",
+      "_meta": {
+        "io.modelcontextprotocol/data-labels": {
+          "schemes": {
+            "label.authority.v1": {
+              "authority": "com.example.labels",
+              "label": "lbl-7f3c-confidential-finance"
+            },
+            "ifc.fides.v1": {
+              "integrity": "trusted",
+              "confidentiality": "private"
+            },
+            "basic.v1": { "sensitive": true }
+          }
+        }
+      }
+    },
+    {
+      "type": "text",
+      "text": "Public press release text.",
+      "_meta": {
+        "io.modelcontextprotocol/data-labels": {
+          "schemes": {
+            "label.authority.v1": {
+              "authority": "com.example.labels",
+              "label": "lbl-0001-public"
+            },
+            "ifc.fides.v1": {
+              "integrity": "trusted",
+              "confidentiality": "public"
+            }
+          }
+        }
+      }
+    }
+  ]
+}

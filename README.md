@@ -41,44 +41,27 @@ See [docs/decisions.md](docs/decisions.md) for the decision record and
 
 | Identifier | Status | What it specifies | Reference implementation(s) |
 | :--- | :--- | :--- | :--- |
-| [`io.modelcontextprotocol/trust-annotations`](specification/draft/trust-annotations.mdx) | Draft skeleton | **Primary extension.** A small, scheme-agnostic client-facing data-classification vocabulary (`sensitive`, `untrusted`) on result `_meta`, plus an optional `evidenceRef` pointer slot that carries richer payloads out-of-band. | Python SDK: [`kapil8811/mcp-trust-annotations`](https://github.com/kapil8811/mcp-trust-annotations) (138-test suite, healthcare demo, LLM usability study). |
+| [`io.modelcontextprotocol/data-labels`](specification/draft/data-labels.mdx) | Draft | A standard place for data labels from independent **schemes**: servers advertise the schemes they emit, clients advertise the schemes they read (zero or more), and labels are carried in `_meta` keyed by scheme. Supersedes [`trust-annotations`](specification/draft/trust-annotations.mdx). | Schema, examples and tests in this repo (`npm run check`). |
 | [`io.modelcontextprotocol/action-metadata`](specification/draft/action-metadata.mdx) | Draft skeleton | `inputMetadata` / `returnMetadata` / outcome classifiers (incl. `requires_review`) on `ToolAnnotations`, describing where inputs go, where outputs originate, and what real-world effects a tool can cause. | Originally [SEP-2061 (Action Security Metadata)](https://github.com/modelcontextprotocol/modelcontextprotocol/pull/2061) by [@rreichel3](https://github.com/rreichel3) — closed 2026-06-13 in favour of this extension; worked example `read_drafts` / `list_inbox` / `send_email`. |
 
 Each extension is proposed in its own pull request so it can be reviewed and
 graduate on its own clock.
 
-## Data-labelling schemes (the `evidenceRef` slot)
+## Data-labelling schemes
 
-The extensions above keep the wire vocabulary deliberately small. Richer
-labelling lives **out-of-band**, referenced by the `trust-annotations`
-[`evidenceRef`](specification/draft/trust-annotations.mdx) pointer, whose `type`
-is an open string. A **scheme** is a concrete data-labelling or tool-annotation
-approach that fills that slot under a `type` value. A scheme is **not** an
-extension and not a sibling of the two above — it is one interchangeable way to
-populate the evidence an extension carries, and a deployment can adopt, swap, or
-ignore it without touching the extension.
+The [`schemes/`](schemes/) folder holds **example and candidate** schemes for
+`data-labels`. Each defines its own fields and meaning; none is required, and a
+response can carry several at once. Labels are claims: they do not imply trust,
+access, enforcement, compliance or endorsement, and an absent label is not a
+safety assertion.
 
-The [`schemes/`](schemes/) folder collects these approaches. **FIDES** is the
-first worked example, defining `ifc.fides.v1`; it is one model among several that
-reviewers and the literature have raised, and the slot is designed so any of them
-can occupy it:
+| Scheme | Identifier |
+| :--- | :--- |
+| [Basic flags](schemes/basic/index.md) | `basic.v1` |
+| [FIDES information-flow control](schemes/ifc-fides/index.md) | `ifc.fides.v1` |
+| [Data classification](schemes/data-class/index.md) | `data-class.v1` |
 
-| Scheme | `evidenceRef.type` | Source |
-| :--- | :--- | :--- |
-| FIDES information-flow control (integrity × confidentiality lattice) | `ifc.fides.v1` | [arXiv:2505.23643](https://arxiv.org/abs/2505.23643); emitter candidate [`github-mcp-server`](https://github.com/github/github-mcp-server) |
-| Coarse data classification (4-level + regulatory scope) | `data-class.v1` | SEP-1913 taxonomy |
-| Design-pattern controls (Plan-Then-Execute, Dual LLM, Map-Reduce) | _candidate_ | [arXiv:2506.08837](https://arxiv.org/abs/2506.08837) |
-| Capability-token constraints (SINT) | _candidate_ | pshkv, [SEP-1913 thread](https://github.com/modelcontextprotocol/modelcontextprotocol/pull/1913) |
-| Caller/tool cosigning | _candidate_ | viftode4, SEP-1913 thread |
-| Sequence-shape audit records | _candidate_ | marras0914, SEP-1913 thread |
-| Tool-call attestation (in-toto / OVERT envelopes) | _candidate_ | [SEP-2787](https://github.com/modelcontextprotocol/modelcontextprotocol/pull/2787) |
-
-Modelling IFC as a scheme rather than a namespace root is deliberate: a top-level
-`ifc/` extension would bake one academic model into the wire and foreclose the
-others. As one reviewer put it, IFC "fits relatively well if you use annotations"
-— an endorsement of IFC *behind* the annotation slot, not as the slot itself. See
-[`schemes/README.md`](schemes/README.md) for the full list and the bar for adding
-a scheme.
+Proposed and candidate schemes are listed in [`schemes/index.md`](schemes/index.md).
 
 ## Relationship to SEP-1913
 
@@ -102,7 +85,7 @@ others, and the SEP-2127 refactor precedent — see
 - **Propagation rules** — sensitivity escalation across session boundaries, and
   the sequence-shape gap (an annotation surface for "this was call N in a
   flagged sequence") remain open. Likely a future extension once the taxonomy
-  and `evidenceRef` shape are stable.
+  and the `data-labels` envelope are stable.
 
 ## Repository layout
 
@@ -110,8 +93,9 @@ This repo mirrors the structure of official extension repositories such as
 [`ext-auth`](https://github.com/modelcontextprotocol/ext-auth):
 
 ```
-specification/draft/<extension-name>.mdx   # one spec per extension (trust-annotations, action-metadata)
-schemes/                                    # data-labelling schemes that fill the evidenceRef slot (FIDES, …)
+specification/draft/<extension-name>.mdx   # one spec per extension (data-labels, action-metadata)
+schema/, examples/, tests/                  # JSON Schema, wire examples and tests (npm run check)
+schemes/                                    # example data-labelling schemes for data-labels (FIDES, …)
 docs/                                       # decision log, open questions, related work
 MAINTAINERS.md                              # IG facilitators
 ```
