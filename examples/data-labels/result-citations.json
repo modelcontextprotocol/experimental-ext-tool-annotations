@@ -1,0 +1,70 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "Q3 revenue is forecast at [$1,284,500][c1].\n\n[c1]: https://files.example.com/finance/FY25-Forecast.xlsx#Revenue!B7",
+      "_meta": {
+        "io.modelcontextprotocol/data-labels": {
+          "schemes": {
+            "citation.v1": [
+              {
+                "id": "c1",
+                "name": "FY25 Forecast",
+                "text": "1284500",
+                "dateModified": "2026-12-17T18:30:00Z",
+                "version": "17",
+                "mcp:annotations": { "audience": ["user"] }
+              }
+            ],
+            "data-class.v1": { "class": "confidential" }
+          }
+        }
+      }
+    },
+    {
+      "type": "text",
+      "text": "The public outlook expects [moderate growth][c1].\n\n[c1]: https://reports.example.org/outlook-2026.pdf#page=12",
+      "_meta": {
+        "io.modelcontextprotocol/data-labels": {
+          "schemes": {
+            "citation.v1": [
+              {
+                "id": "c1",
+                "name": "Economic Outlook 2026",
+                "description": "Annual public economic outlook.",
+                "text": "We expect moderate growth in 2026.",
+                "author": {
+                  "type": "Organization",
+                  "name": "Example Institute"
+                },
+                "publisher": "Example Institute",
+                "datePublished": "2026-11-01",
+                "license": "https://creativecommons.org/licenses/by/4.0/",
+                "identifier": "https://doi.org/10.5555/example.2026.12",
+                "thumbnailUrl": "https://reports.example.org/outlook-2026.png",
+                "display": "external"
+              }
+            ],
+            "data-class.v1": { "class": "public" }
+          }
+        }
+      }
+    }
+  ],
+  "structuredContent": {
+    "forecast": { "revenue": 1284500 }
+  },
+  "_meta": {
+    "io.modelcontextprotocol/data-labels": {
+      "schemes": {
+        "citation.v1": [
+          {
+            "name": "FY25 Forecast",
+            "url": "https://files.example.com/finance/FY25-Forecast.xlsx#Revenue!B7",
+            "pointer": "/structuredContent/forecast/revenue"
+          }
+        ]
+      }
+    }
+  }
+}
