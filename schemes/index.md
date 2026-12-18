@@ -17,6 +17,7 @@ schemes can appear on the same response.
 | [Basic flags](./basic/index.md) | `basic.v1` | Example | Earlier `trust-annotations` floor (SEP-1913) |
 | [FIDES information-flow control](./ifc-fides/index.md) | `ifc.fides.v1` | Draft skeleton | [arXiv:2505.23643](https://arxiv.org/abs/2505.23643) |
 | [Data classification](./data-class/index.md) | `data-class.v1` | Draft skeleton | SEP-1913 taxonomy (`class` + regulatory scope) |
+| [Citations](./citation/index.md) | `citation.v1` | Draft | MCP resource links, W3C PROV, CSL-JSON and RFC 3986 |
 
 ## Proposed elsewhere (not in this repository yet)
 

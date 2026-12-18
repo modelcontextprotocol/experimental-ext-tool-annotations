@@ -1,0 +1,41 @@
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "The Q3 forecast assumes a staged rollout.",
+      "_meta": {
+        "io.modelcontextprotocol/data-labels": {
+          "schemes": {
+            "citation.v1": {
+              "sources": [
+                {
+                  "uri": "finance://forecasts/q3",
+                  "title": "Q3 forecast",
+                  "locator": "p. 7",
+                  "retrievedAt": "2026-12-18T15:00:00Z"
+                }
+              ]
+            },
+            "data-class.v1": { "class": "confidential" }
+          }
+        }
+      }
+    },
+    {
+      "type": "text",
+      "text": "The first release is now generally available.",
+      "_meta": {
+        "io.modelcontextprotocol/data-labels": {
+          "schemes": {
+            "citation.v1": {
+              "sources": [
+                { "uri": "https://example.com/releases#first-release" }
+              ]
+            },
+            "data-class.v1": { "class": "public" }
+          }
+        }
+      }
+    }
+  ]
+}

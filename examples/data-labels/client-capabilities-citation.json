@@ -1,0 +1,9 @@
+{
+  "capabilities": {
+    "extensions": {
+      "io.modelcontextprotocol/data-labels": {
+        "schemes": ["citation.v1", "data-class.v1"]
+      }
+    }
+  }
+}
