@@ -126,19 +126,32 @@ test("block-level labels are read per item, independently of result level", () =
   assert.deepEqual(readLabels(block, ["ifc.fides.v1"]).result, {});
 });
 
-test("per-block authority labels coexist with other schemes", async () => {
-  const result = await ex("result-authority-labels.json");
-  const seen = readLabels(result, ["label.authority.v1"]);
+test("per-block Purview and FIDES labels remain independent", async () => {
+  const result = await ex("result-purview-labels.json");
+  const seen = readLabels(result, ["label.purview.v1"]);
   assert.deepEqual(seen.result, {});
   assert.deepEqual(
-    seen.items.map((i) => i["label.authority.v1"].label),
-    ["lbl-7f3c-confidential-finance", "lbl-0001-public"],
+    seen.items.map((i) => i["label.purview.v1"]),
+    [
+      {
+        labelId: "11111111-1111-4111-8111-111111111111",
+        tenantId: "22222222-2222-4222-8222-222222222222",
+      },
+      {
+        labelId: "33333333-3333-4333-8333-333333333333",
+        tenantId: "22222222-2222-4222-8222-222222222222",
+      },
+      {
+        labelId: null,
+        tenantId: "22222222-2222-4222-8222-222222222222",
+      },
+    ],
   );
+  const fides = readLabels(result, ["ifc.fides.v1"]);
   assert.deepEqual(
-    Object.keys(
-      readLabels(result, ["ifc.fides.v1", "basic.v1"]).items[0],
-    ).sort(),
-    ["basic.v1", "ifc.fides.v1"],
+    fides.items.map((i) => i["ifc.fides.v1"]?.confidentiality),
+    ["private", "public", undefined],
   );
-  assert.deepEqual(readLabels(result, []).items, [{}, {}]);
+  assert.deepEqual(readLabels(result, ["basic.v1"]).items, [{}, {}, {}]);
+  assert.deepEqual(readLabels(result, []).items, [{}, {}, {}]);
 });

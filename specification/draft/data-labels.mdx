@@ -39,6 +39,11 @@ a scheme in this repository, does **not** by itself:
 An absent label, an unknown scheme, or a client that ignores labels is **not** a
 safety assertion. "No label" means "no claim was made" and nothing more.
 
+The extension does not encrypt or decrypt content, or establish that a
+receiving agent will handle it correctly. See the
+[authority-issued labels design pattern](../../schemes/authority-labels/index.md)
+for guidance on separate authorization.
+
 ## Specification
 
 The key words MUST, MUST NOT, SHOULD, SHOULD NOT and MAY are to be read as
@@ -129,9 +134,10 @@ are owned entirely by that scheme.
 - Different schemes on the same object are independent. No scheme's value
   overrides, refines, or invalidates another's unless both schemes say so.
 
-Per-block labels let one result mix differently labelled items. Here each
-content block carries a label from an external labelling authority (the
-candidate `label.authority.v1` scheme) next to `ifc.fides.v1` and `basic.v1`:
+Per-block labels let one result mix differently labelled items. Here two
+blocks carry [Purview sensitivity labels](../../schemes/purview/index.md)
+alongside independent `ifc.fides.v1` labels. The third explicitly reports
+an unlabeled source without making a confidentiality claim:
 
 ```json
 {
@@ -142,9 +148,11 @@ candidate `label.authority.v1` scheme) next to `ifc.fides.v1` and `basic.v1`:
       "_meta": {
         "io.modelcontextprotocol/data-labels": {
           "schemes": {
-            "label.authority.v1": { "authority": "com.example.labels", "label": "lbl-7f3c-confidential-finance" },
-            "ifc.fides.v1": { "integrity": "trusted", "confidentiality": "private" },
-            "basic.v1": { "sensitive": true }
+            "label.purview.v1": {
+              "labelId": "11111111-1111-4111-8111-111111111111",
+              "tenantId": "22222222-2222-4222-8222-222222222222"
+            },
+            "ifc.fides.v1": { "integrity": "trusted", "confidentiality": "private" }
           }
         }
       }
@@ -155,8 +163,25 @@ candidate `label.authority.v1` scheme) next to `ifc.fides.v1` and `basic.v1`:
       "_meta": {
         "io.modelcontextprotocol/data-labels": {
           "schemes": {
-            "label.authority.v1": { "authority": "com.example.labels", "label": "lbl-0001-public" },
+            "label.purview.v1": {
+              "labelId": "33333333-3333-4333-8333-333333333333",
+              "tenantId": "22222222-2222-4222-8222-222222222222"
+            },
             "ifc.fides.v1": { "integrity": "trusted", "confidentiality": "public" }
+          }
+        }
+      }
+    },
+    {
+      "type": "text",
+      "text": "Agenda excerpt from an unlabeled file.",
+      "_meta": {
+        "io.modelcontextprotocol/data-labels": {
+          "schemes": {
+            "label.purview.v1": {
+              "labelId": null,
+              "tenantId": "22222222-2222-4222-8222-222222222222"
+            }
           }
         }
       }
@@ -214,7 +239,7 @@ by `npm run check`:
 | `client-capabilities-none.json` | A client with no label support (extension omitted). |
 | `result-multi-scheme.json` | One result carrying three schemes plus an unrelated vendor `_meta` key. |
 | `result-block-level.json` | A result-level label and a different scheme on one content block. |
-| `result-authority-labels.json` | Per-block labels from an external labelling authority alongside other schemes. |
+| `result-purview-labels.json` | Per-block Purview sensitivity labels alongside independent FIDES confidentiality labels. |
 
 `examples/data-labels/read-labels.mjs` is a minimal reader showing that a client
 which supports some schemes sees only those, a client which supports none sees
