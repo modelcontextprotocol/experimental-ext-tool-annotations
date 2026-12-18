@@ -17,7 +17,7 @@ schemes can appear on the same response.
 | [Basic flags](./basic/index.md) | `basic.v1` | Example | Earlier `trust-annotations` floor (SEP-1913) |
 | [FIDES information-flow control](./ifc-fides/index.md) | `ifc.fides.v1` | Draft skeleton | [arXiv:2505.23643](https://arxiv.org/abs/2505.23643) |
 | [Data classification](./data-class/index.md) | `data-class.v1` | Draft skeleton | SEP-1913 taxonomy (`class` + regulatory scope) |
-| [Microsoft Purview sensitivity labels](./purview/index.md) | `label.purview.v1` | Draft skeleton | [Issue #16](https://github.com/modelcontextprotocol/experimental-ext-tool-annotations/issues/16) |
+| [Microsoft Purview sensitivity labels](./purview/index.md) | `label.purview.v1` | Proposed | [Issue #16](https://github.com/modelcontextprotocol/experimental-ext-tool-annotations/issues/16) |
 
 ## Design patterns
 

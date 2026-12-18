@@ -2,13 +2,13 @@
 title: Microsoft Purview sensitivity labels (data-labelling scheme)
 ---
 
-> **Experimental draft.** Optional scheme for the
+> Optional scheme for the
 > [`data-labels`](../../specification/draft/data-labels.mdx) extension, not a
 > separate extension. See [issue #16](https://github.com/modelcontextprotocol/experimental-ext-tool-annotations/issues/16).
 
 **Scheme identifier:** `label.purview.v1`
 
-This draft follows the [authority-issued labels pattern](../authority-labels/index.md).
+This scheme follows the [authority-issued labels pattern](../authority-labels/index.md).
 It lets an MCP server identify the Purview sensitivity label on the customer
 content it returns, so a receiving host can apply its own handling policy.
 
