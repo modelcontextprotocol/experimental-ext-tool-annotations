@@ -99,6 +99,14 @@ emit [`basic.v1`](../basic/index.md) with `sensitive: true` for any class above
   the FIDES scheme applies: the wire marker is advisory; the regulated semantics
   are host-resolved against the deployment's policy.
 
+## Example implementation
+
+[`examples/python/`](./examples/python/README.md) is a small Python reference
+that emits and reads `data-class.v1` (and `basic.v1`) and tracks session
+escalation. It is ported from the SEP-1913 reference SDK by
+[@kapil8811](https://github.com/kapil8811)
+([PR #1](https://github.com/modelcontextprotocol/experimental-ext-tool-annotations/pull/1)).
+
 ## Open questions
 
 - Is the `class` set fixed (`public/internal/confidential/restricted`) or
@@ -116,3 +124,4 @@ emit [`basic.v1`](../basic/index.md) with `sensitive: true` for any class above
 - **2026-06-16** — Initial skeleton. Payload shapes are candidates pending the
   open questions above.
 - **2026-12-18** — Re-pointed at the `data-labels` extension: carried inline under the `data-class.v1` key.
+- **2026-12-18** — Added a Python example ported from @kapil8811's SEP-1913 SDK.
