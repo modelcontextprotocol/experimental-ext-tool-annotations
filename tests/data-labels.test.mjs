@@ -143,25 +143,28 @@ test("per-block authority labels coexist with other schemes", async () => {
   assert.deepEqual(readLabels(result, []).items, [{}, {}]);
 });
 
-test("negotiated citations and classifications stay with their blocks", async () => {
+test("negotiated citations keep SEP-3094 bindings beside handling labels", async () => {
   const client = (await ex("client-capabilities-citation.json")).capabilities;
   const result = await ex("result-citations.json");
   const supported = schemesToEmit(declaredSchemes(server), client);
   assert.deepEqual(supported, ["data-class.v1", "citation.v1"]);
 
   const seen = readLabels(result, supported);
-  assert.deepEqual(seen.result, {});
   assert.deepEqual(
-    seen.items.map((labels) => ({
-      sources: labels["citation.v1"].sources.map(({ uri }) => uri),
+    seen.result["citation.v1"][0].pointer,
+    "/structuredContent/forecast/revenue",
+  );
+  assert.equal(result.structuredContent.forecast.revenue, 1284500);
+  assert.deepEqual(
+    seen.items.map((labels, i) => ({
+      markerBound: result.content[i].text.includes(
+        `[${labels["citation.v1"][0].id}]`,
+      ),
       classification: labels["data-class.v1"].class,
     })),
     [
-      { sources: ["finance://forecasts/q3"], classification: "confidential" },
-      {
-        sources: ["https://example.com/releases#first-release"],
-        classification: "public",
-      },
+      { markerBound: true, classification: "confidential" },
+      { markerBound: true, classification: "public" },
     ],
   );
   assert.deepEqual(readLabels(result, ["data-class.v1"]).items, [
