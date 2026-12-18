@@ -174,7 +174,7 @@ can emit, clients advertise the schemes they read (zero, one or several), and
 labels are carried in `_meta` keyed by scheme identifier so several schemes can
 appear on one response. A server may emit only the schemes the client reads.
 Each scheme owns its fields, semantics and policy. The `sensitive`/`untrusted`
-booleans move to an optional example scheme, [`basic.v1`](../schemes/basic.md).
+booleans move to an optional example scheme, [`basic.v1`](../schemes/basic/index.md).
 `trust-annotations` is kept as a superseded pointer.
 
 **Rationale.** A single `evidenceRef.type` allowed only one scheme per response,

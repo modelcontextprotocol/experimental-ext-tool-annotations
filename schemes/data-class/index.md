@@ -3,7 +3,7 @@ title: Data classification (data-labelling scheme)
 ---
 
 > ⚠️ **Experimental scheme skeleton.** An optional example scheme for the
-> [`data-labels`](../specification/draft/data-labels.mdx) extension. Clients and
+> [`data-labels`](../../specification/draft/data-labels.mdx) extension. Clients and
 > servers do not need to support it. Not an MCP extension.
 
 **Scheme identifier:** `data-class.v1`
@@ -13,14 +13,14 @@ title: Data classification (data-labelling scheme)
 This scheme defines `data-class.v1`, a `data-labels` scheme that carries a **structured data classification**: a coarse
 sensitivity level plus zero or more regulatory scopes and optional org-defined
 labels. It is the structured counterpart to the coarse
-[`basic.v1`](./basic.md) `sensitive` flag, for deployments that need to express *which* regulated
+[`basic.v1`](../basic/index.md) `sensitive` flag, for deployments that need to express *which* regulated
 category a result falls under (e.g. HIPAA, GDPR, PCI-DSS) without putting that
 taxonomy on the wire for every server.
 
 ## Why a scheme, not a wire field
 
 The earlier `trust-annotations` draft kept only `sensitive: boolean` on the wire
-(now the [`basic.v1`](./basic.md) scheme). That coarse signal is universally client-actionable and cheap, and — critically
+(now the [`basic.v1`](../basic/index.md) scheme). That coarse signal is universally client-actionable and cheap, and — critically
 — it cannot become wrong as regulation changes. A richer classification was
 asked for repeatedly in review, in three different shapes:
 
@@ -87,7 +87,7 @@ The record is a JSON object. Shapes below are **open questions**, not settled:
 ### Combining with other schemes
 
 A client that does not implement `data-class.v1` ignores it. A producer MAY also
-emit [`basic.v1`](./basic.md) with `sensitive: true` for any class above
+emit [`basic.v1`](../basic/index.md) with `sensitive: true` for any class above
 `public`, so clients that only read that scheme still get a coarse signal.
 
 ## Producer / consumer
@@ -106,7 +106,7 @@ emit [`basic.v1`](./basic.md) with `sensitive: true` for any class above
 - Do `regulatory` and `labels` overlap enough to collapse into one open-string
   list, or are "named regime" and "org-defined tag" usefully distinct?
 - Should `data-class.v1` ever be expressible **on the wire** as a structured
-  escape hatch (tracked in [open-questions.md](../docs/open-questions.md)),
+  escape hatch (tracked in [open-questions.md](../../docs/open-questions.md)),
   or is a scheme the right boundary?
 - How does this relate to SEP-2061's `DataClass` / `RegulatoryScope` — is this
   scheme the migration target for that work, or a parallel encoding?

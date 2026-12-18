@@ -15,7 +15,7 @@ inform a future Extensions Track SEP.
 - **Schemas, wire examples and tests** — `schema/`, `examples/`, `tests/`.
   Run `npm ci && npm run check` before opening a PR.
 - **Data-labelling schemes** — `schemes/`, one file per scheme. See
-  [`schemes/README.md`](schemes/README.md) for what a scheme document covers.
+  [`schemes/index.md`](schemes/index.md) for what a scheme document covers.
 
 ## What does *not* live here
 

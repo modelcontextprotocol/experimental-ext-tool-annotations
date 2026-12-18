@@ -10,7 +10,7 @@ produced it. Nothing in these extensions assumes the producer is honest or
 competent. The value of an annotation comes from two things:
 
 1. **Verifiability.** Where a claim needs to be trusted, a scheme can define an
-   evidence pointer (see [`schemes/README.md`](../schemes/README.md)) that
+   evidence pointer (see [`schemes/index.md`](../schemes/index.md)) that
    lets a consumer resolve and check the evidence behind it — re-hash the
    referenced record, verify a signature, check an inclusion proof — rather
    than taking the claim on faith.
@@ -41,7 +41,7 @@ SEP-1913 thread): rather than blanket-blocking flows a policy engine is unsure
 about, **flag the specific call for user confirmation**. This preserves utility
 while keeping a human on the genuinely risky edges, and is the recommended
 default for `requiresReview` ([`action-metadata`](../specification/draft/action-metadata.mdx))
-and for IFC policy violations (the [`ifc-fides`](../schemes/ifc-fides.md) scheme).
+and for IFC policy violations (the [`ifc-fides`](../schemes/ifc-fides/index.md) scheme).
 
 ## Cross-domain is the hard case
 

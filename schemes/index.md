@@ -14,9 +14,9 @@ schemes can appear on the same response.
 
 | Scheme | Identifier | Status | Source |
 | :--- | :--- | :--- | :--- |
-| [Basic flags](./basic.md) | `basic.v1` | Example | Earlier `trust-annotations` floor (SEP-1913) |
-| [FIDES information-flow control](./ifc-fides.md) | `ifc.fides.v1` | Draft skeleton | [arXiv:2505.23643](https://arxiv.org/abs/2505.23643) |
-| [Data classification](./data-class.md) | `data-class.v1` | Draft skeleton | SEP-1913 taxonomy (`class` + regulatory scope) |
+| [Basic flags](./basic/index.md) | `basic.v1` | Example | Earlier `trust-annotations` floor (SEP-1913) |
+| [FIDES information-flow control](./ifc-fides/index.md) | `ifc.fides.v1` | Draft skeleton | [arXiv:2505.23643](https://arxiv.org/abs/2505.23643) |
+| [Data classification](./data-class/index.md) | `data-class.v1` | Draft skeleton | SEP-1913 taxonomy (`class` + regulatory scope) |
 
 ## Proposed elsewhere (not in this repository yet)
 
@@ -60,4 +60,6 @@ A scheme document should state:
    author provides to apply local policy. This is optional and outside the base
    extension.
 
-Pick a distinct identifier and add a row above so identifiers do not collide.
+Put each scheme in its own folder, `schemes/<name>/index.md`, with any schema
+or examples beside it. Pick a distinct identifier and add a row above so
+identifiers do not collide.

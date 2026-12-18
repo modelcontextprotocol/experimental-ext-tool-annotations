@@ -57,11 +57,11 @@ safety assertion.
 
 | Scheme | Identifier |
 | :--- | :--- |
-| [Basic flags](schemes/basic.md) | `basic.v1` |
-| [FIDES information-flow control](schemes/ifc-fides.md) | `ifc.fides.v1` |
-| [Data classification](schemes/data-class.md) | `data-class.v1` |
+| [Basic flags](schemes/basic/index.md) | `basic.v1` |
+| [FIDES information-flow control](schemes/ifc-fides/index.md) | `ifc.fides.v1` |
+| [Data classification](schemes/data-class/index.md) | `data-class.v1` |
 
-Proposed and candidate schemes are listed in [`schemes/README.md`](schemes/README.md).
+Proposed and candidate schemes are listed in [`schemes/index.md`](schemes/index.md).
 
 ## Relationship to SEP-1913
 

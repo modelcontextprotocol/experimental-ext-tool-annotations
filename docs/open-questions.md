@@ -18,7 +18,7 @@ Tracked here rather than in the spec drafts, so the drafts stay non-temporal.
 
 > The items below were raised against `trust-annotations`. Under
 > [`data-labels`](../specification/draft/data-labels.mdx) the booleans are the
-> optional [`basic.v1`](../schemes/basic.md) scheme, so most of these are now
+> optional [`basic.v1`](../schemes/basic/index.md) scheme, so most of these are now
 > scheme questions rather than extension questions.
 
 - **Sensitivity beyond the floor.** The `sensitive` boolean is settled as the
@@ -29,7 +29,7 @@ Tracked here rather than in the spec drafts, so the drafts stay non-temporal.
   `evidenceRef` scheme" sufficient for regulated flows, or do some hosts need the
   classification expressible *on the wire* without a scheme? Current lean: **no
   wire escape hatch** — keep the wire floor un-rottable and push the taxonomy
-  into [`data-class.v1`](../schemes/data-class.md). Background on why a single
+  into [`data-class.v1`](../schemes/data-class/index.md). Background on why a single
   scalar/enum was rejected: sensitivity is set-theoretic not linear
   ([@JustinCappos](https://github.com/modelcontextprotocol/modelcontextprotocol/issues/711#issuecomment-2967516811)),
   reviewers wanted org-defined vocabularies
@@ -103,4 +103,4 @@ record before any rename lands:
   **sequence-shape** gap: "this was call N in a flagged sequence" has no response
   annotation surface today ([marras0914](https://github.com/modelcontextprotocol/modelcontextprotocol/pull/1913)).
   A candidate `evidenceRef` scheme could carry a sequence assertion; tracked in
-  [`schemes/README.md`](../schemes/README.md).
+  [`schemes/index.md`](../schemes/index.md).

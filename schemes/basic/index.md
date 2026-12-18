@@ -3,7 +3,7 @@ title: Basic sensitivity and source flags (data-labelling scheme)
 ---
 
 > ⚠️ **Experimental example scheme.** Optional. Clients and servers do not need
-> to support it to use [`data-labels`](../specification/draft/data-labels.mdx).
+> to support it to use [`data-labels`](../../specification/draft/data-labels.mdx).
 
 **Scheme identifier:** `basic.v1`
 
@@ -38,7 +38,7 @@ required, and other schemes do not depend on it.
 ## Credit and history
 
 These two flags were the wire vocabulary of the earlier
-[`trust-annotations`](../specification/draft/trust-annotations.mdx) draft,
+[`trust-annotations`](../../specification/draft/trust-annotations.mdx) draft,
 narrowed from [SEP-1913](https://github.com/modelcontextprotocol/modelcontextprotocol/pull/1913)
 after review by [@localden](https://github.com/localden). Reference
 implementation: [`kapil8811/mcp-trust-annotations`](https://github.com/kapil8811/mcp-trust-annotations)

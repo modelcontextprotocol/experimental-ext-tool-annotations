@@ -3,7 +3,7 @@ title: FIDES information-flow control (data-labelling scheme)
 ---
 
 > ⚠️ **Experimental scheme skeleton.** An optional example scheme for the
-> [`data-labels`](../specification/draft/data-labels.mdx) extension. Clients and
+> [`data-labels`](../../specification/draft/data-labels.mdx) extension. Clients and
 > servers do not need to support it. Not an MCP extension.
 
 **Scheme identifier:** `ifc.fides.v1`
@@ -30,7 +30,7 @@ As one scheme among several on the `data-labels` envelope, the FIDES label is
 first-class while other schemes can sit beside it on the same response. One reviewer's
 framing captured it: IFC "fits relatively well *if you use annotations*" — an
 endorsement of IFC as a scheme behind the slot, not as the wire root. The
-[`schemes/`](./README.md) folder is where these interchangeable approaches live.
+[`schemes/`](../index.md) folder is where these interchangeable approaches live.
 
 ## Motivation
 
@@ -153,7 +153,7 @@ precise decision when it holds source provenance plus its own credentials.
 ### Combining with other schemes
 
 The FIDES label is independent of other schemes on the same response. A producer
-MAY also emit [`basic.v1`](./basic.md) so clients that only read that scheme get
+MAY also emit [`basic.v1`](../basic/index.md) so clients that only read that scheme get
 a coarse signal; a natural mapping is `integrity: untrusted` → `untrusted: true`
 and `confidentiality: private` → `sensitive: true`.
 
