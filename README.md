@@ -96,6 +96,7 @@ This repo mirrors the structure of official extension repositories such as
 specification/draft/<extension-name>.mdx   # one spec per extension (data-labels, action-metadata)
 schema/, examples/, tests/                  # JSON Schema, wire examples and tests (npm run check)
 schemes/                                    # example data-labelling schemes for data-labels (FIDES, …)
+proposals/                                  # experimental proposals, liable to change (e.g. undo/cost annotations)
 docs/                                       # decision log, open questions, related work
 MAINTAINERS.md                              # IG facilitators
 ```
