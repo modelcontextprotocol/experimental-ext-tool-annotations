@@ -18,12 +18,9 @@ author of SEP-3094; Ola Hungerford ([@olaservo](https://github.com/olaservo)),
 author of the citation audit demo; and Kyle Rubenok
 ([@krubenok](https://github.com/krubenok)) and Patricio Del Boca
 ([@pdelboca](https://github.com/pdelboca)), contributors to the citations
-[problem statement](https://github.com/modelcontextprotocol/core-primitives-wg/pull/6).
-The format is owned and incubated by the
-[Core Primitives Working Group](https://github.com/modelcontextprotocol/core-primitives-wg).
+problem statement.
 This scheme does not define a competing citation design: it gives that format a
-`data-labels` key so it can appear next to handling labels. Changes to the
-format belong with the Core Primitives WG.
+`data-labels` key so it can appear next to handling labels.
 
 Citations describe where data came from. Handling labels such as
 [`data-class.v1`](../data-class/index.md) describe how to handle it. They can
@@ -96,7 +93,7 @@ supports the text, permission to disclose it, or a request to fetch its URL.
 
 ## Open questions and the envelope
 
-Some open questions owned by the Core Primitives WG map to existing envelope
+Some open questions in the citations discussion map to existing envelope
 mechanisms:
 
 - **Negotiation and client support.** Listing `citation.v1` in the capability
