@@ -40,11 +40,19 @@ neither is an authorization signal.
 ## Resolution and authorization
 
 A host resolves the pair through a trusted tenant catalog or configured
-policy mapping. It should consider whether it trusts the producer's
-assignment before relying on the resolution. A missing, foreign, unresolved,
+policy mapping. A customer can change a label's meaning at its source, so the
+host should use the current definition at decision time rather than treat
+an earlier definition as a standing decision. It should also consider whether
+it trusts the producer's assignment. A missing, foreign, unresolved,
 or untrusted label is not public; apply local restrictive policy when the
 label cannot be used. The label is a source claim, not an access grant or a
 replacement for Purview encryption, usage rights, or policy enforcement.
+
+This scheme does not encrypt or decrypt data, establish that a receiving agent
+can handle a label correctly, or by itself guarantee proper handling of
+sensitive content. Emitters that need that assurance SHOULD use separate
+authorization that releases sensitive content only to specifically trusted
+agents or harnesses, even if other clients advertise `label.purview.v1`.
 
 Before returning text from protected content, the emitter must enforce the
 applicable policy and check the current requester's
@@ -85,8 +93,17 @@ This candidate object cannot represent multiple labels on the same item. Use
 separate blocks for separate sources; if multiple labels still apply to one
 item, do not silently select one. Omit the ambiguous entry and apply
 restrictive local policy. An encoding that preserves all identities is open.
-[`ifc.fides.v1`](../ifc-fides/index.md) may independently express
-confidentiality; neither FIDES nor `sensitive: true` is required by this scheme.
+
+## Fallback through generic schemes
+
+Where the source policy maps faithfully to a generic scheme, producers SHOULD
+emit that scheme alongside the Purview label, subject to capability
+negotiation. For example, [`ifc.fides.v1`](../ifc-fides/index.md) can express
+confidentiality or [`basic.v1`](../basic/index.md) can carry a coarse
+`sensitive` flag. These signals can help hosts that cannot resolve Purview
+labels, but cannot replace current tenant policy or establish that a missing
+or unresolved Purview label is safe. Neither generic scheme is required as
+part of the Purview payload.
 
 ## Open questions
 
