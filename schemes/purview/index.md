@@ -114,12 +114,4 @@ labels, but cannot replace current tenant policy or establish that a missing
 or unresolved Purview label is safe. Neither generic scheme is required as
 part of the Purview payload.
 
-## Open questions
-
-- Test a Graph-backed emitter against encrypted, DKE, and foreign-tenant
-  documents. Beyond documented Graph errors, the conditions under which
-  label discovery succeeds independently of content extraction are untested.
-- Should one item carry a list of labels, and how should a mixed or derived
-  result preserve the scopes of those labels?
-
 See the [worked per-block example](../../examples/data-labels/result-purview-labels.json).
