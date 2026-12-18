@@ -1,0 +1,41 @@
+---
+title: Trust Annotations (superseded)
+---
+
+<Info>**Protocol Revision**: draft</Info>
+
+**Extension identifier:** `io.modelcontextprotocol/trust-annotations`
+
+> **Superseded by [`io.modelcontextprotocol/data-labels`](./data-labels.mdx).**
+> Do not implement this identifier for new work.
+
+This draft carried two booleans (`sensitive`, `untrusted`) and a single
+`evidenceRef` pointer on result `_meta`. It was replaced because:
+
+- it allowed only one richer scheme per response;
+- it made two booleans a required shared vocabulary;
+- its name suggested labels carry trust.
+
+Where its content went:
+
+| Was | Now |
+| :--- | :--- |
+| `sensitive`, `untrusted` | Optional [`basic.v1`](../../schemes/basic/index.md) scheme |
+| `evidenceRef.type` selecting one scheme | Several schemes keyed by identifier under `data-labels` `schemes` |
+| `evidenceRef` digest/pointer | Optional, per scheme (see [`schemes/index.md`](../../schemes/index.md)) |
+| `untrusted` vs `openWorldHint` | [`basic.v1`](../../schemes/basic/index.md) semantics |
+
+The full previous text is in the repository history. Credit:
+[@localden](https://github.com/localden) for the narrowing steer on
+[SEP-1913](https://github.com/modelcontextprotocol/modelcontextprotocol/pull/1913),
+[@Rul1an](https://github.com/Rul1an) for canonicalization review, and
+[@kapil8811](https://github.com/kapil8811) for the reference SDK
+[`kapil8811/mcp-trust-annotations`](https://github.com/kapil8811/mcp-trust-annotations).
+
+## Changelog
+
+| Date       | Change |
+| ---------- | ------ |
+| 2026-06-10 | Initial draft skeleton. |
+| 2026-06-16 | `jcs/rfc8785` alongside `cbor/rfc8949`; `untrusted` vs `openWorldHint`; "emit both" floor guidance. |
+| 2026-12-18 | Superseded by `data-labels`. |

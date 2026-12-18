@@ -1,0 +1,10 @@
+{
+  "capabilities": {
+    "tools": {},
+    "extensions": {
+      "io.modelcontextprotocol/data-labels": {
+        "schemes": ["basic.v1", "ifc.fides.v1", "data-class.v1"]
+      }
+    }
+  }
+}

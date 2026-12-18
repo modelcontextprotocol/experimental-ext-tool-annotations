@@ -1,69 +1,46 @@
-[Problem Statement](docs/problem-statement.md) |
-[Use Cases](docs/use-cases.md) |
-[Approaches](docs/approaches.md) |
-[Open Questions](docs/open-questions.md) |
-[Experimental Findings](docs/experimental-findings.md) |
-[Related Work](docs/related-work.md) |
-Contributing
-
 # Contributing
 
-## How to Participate
+This repository is an incubation space for the
+[Tool Annotations Interest Group](https://modelcontextprotocol.io/community/tool-annotations/charter).
+We welcome proposals, schema changes, and reference implementations that
+inform a future Extensions Track SEP.
 
-This Interest Group welcomes contributions from anyone interested in tool annotations, data classification, and sensitivity metadata for MCP. You can participate by:
+## What lives here
 
-- Opening or commenting on GitHub Discussions in this repo
-- Sharing experimental findings from your own implementations
-- Contributing to documentation and pattern evaluation
+- **Specification drafts** — `specification/draft/<extension-name>.mdx`,
+  one file per extension, written in the same RFC-2119 style as the core MCP
+  specification (per [SEP-2133](https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/seps/2133-extensions.md)).
+- **Decision records** — `docs/decisions.md`. Append, do not rewrite.
+- **Open questions** — `docs/open-questions.md`.
+- **Schemas, wire examples and tests** — `schema/`, `examples/`, `tests/`.
+  Run `npm ci && npm run check` before opening a PR.
+- **Data-labelling schemes** — `schemes/`, one file per scheme. See
+  [`schemes/index.md`](schemes/index.md) for what a scheme document covers.
 
-## Communication Channels
+## What does *not* live here
 
-| Channel | Purpose | Response Expectation |
-|---------|---------|----------------------|
-| [Discord: #tool-annotations-ig](https://discord.com/channels/1358869848138059966/1482836798517543073) | Quick questions, coordination, async discussion | Best effort |
-| GitHub Discussions | Long-form technical proposals, experimental findings | Weekly triage |
-| This repository | Living reference for approaches, findings, and decisions | Updated after meetings |
+- Implementation code beyond small reference helpers used by tests. Reference
+  implementations live in their own repositories and are linked from the relevant `specification/draft/*.mdx`.
+- Binding specification changes. Those are made through the
+  [SEP process](https://modelcontextprotocol.io/community/sep-guidelines).
 
-## Meetings
+## Proposing a change to an existing extension
 
-*To be scheduled* — likely biweekly working sessions once the group establishes momentum.
+1. Open a PR against `specification/draft/<name>.mdx`.
+2. Update the **Status** and **Changelog** sections in the frontmatter.
+3. If the change is breaking (per the SEP-2133 definition), use a new
+   extension identifier and a new file.
+4. Append an entry to `docs/decisions.md` if the change reflects a design
+   decision worth preserving.
 
-Meeting norms:
+## Proposing a new extension
 
-- Agendas published 24 hours in advance
-- Notes published within 48 hours
+1. Read [SEP-2133, "Experimental Extensions"](https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/seps/2133-extensions.md#experimental-extensions).
+2. Open a discussion or PR proposing the identifier and scope.
+3. On acceptance, add `specification/draft/<new-name>.mdx` using the
+   frontmatter from an existing draft as a template.
 
-## Decision-Making
+## Code of conduct
 
-As an Interest Group, we operate by **rough consensus** — we're exploring and recommending, not deciding. Outputs include:
-
-- Documented requirements and use cases
-- Evaluated approaches with findings
-- Recommendations to relevant WGs or as SEP proposals
-
-## Contribution Guidelines
-
-### Documenting Approaches and Findings
-
-When adding experimental findings or new approaches:
-
-- Include enough detail for others to reproduce or evaluate
-- Note which clients and servers were tested
-- Be explicit about what worked, what didn't, and what remains untested
-- Attribute community input with GitHub handles and link to the source where possible
-
-### Community Input
-
-When adding quotes or input from community discussions:
-
-- Attribute to the contributor by name and GitHub handle
-- Link to the original source (Discord thread, GitHub comment, etc.) where possible
-- Present input as blockquotes to distinguish it from editorial content
-
-### Filing Issues
-
-Use GitHub Issues for:
-
-- Proposing new approaches or use cases
-- Reporting gaps in documentation
-- Tracking action items from meetings
+This repository follows the
+[MCP Code of Conduct](https://github.com/modelcontextprotocol/.github/blob/main/CODE_OF_CONDUCT.md).
