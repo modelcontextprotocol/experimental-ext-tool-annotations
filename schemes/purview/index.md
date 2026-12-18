@@ -9,9 +9,13 @@ title: Microsoft Purview sensitivity labels (data-labelling scheme)
 **Scheme identifier:** `label.purview.v1`
 
 This draft follows the [authority-issued labels pattern](../authority-labels/index.md).
-It lets an MCP server identify the Purview sensitivity label on the content it
-returns, from any Purview-labelled source (for example SharePoint, OneDrive,
-or Fabric), so a receiving host can apply its own handling policy.
+It lets an MCP server identify the Purview sensitivity label on the customer
+content it returns, so a receiving host can apply its own handling policy.
+
+**Customer content** is any content a server returns that Purview can label:
+for example data from a Fabric artifact, an Office document, or a OneDrive or
+SharePoint file. One result may contain customer content from several
+sources, in one or more content blocks.
 
 ## Identity and payload
 
@@ -27,8 +31,8 @@ describing one label or explicitly reporting that no label is assigned:
 
 | Field | Type | Meaning |
 | :--- | :--- | :--- |
-| `labelId` | GUID string or JSON `null`, required | The sensitivity label identifier, or `null` when the producer has confirmed that the source has no Purview label. The string `"null"` is not valid. |
-| `tenantId` | GUID string, required | The tenant whose label applies: the tenant of the identity through which the service accessed the content. Labels issued by other tenants are foreign to that service and are not reported. |
+| `labelId` | GUID string or JSON `null`, required | The sensitivity label identifier, or `null` when Purview reports that the customer content has no label. The string `"null"` is not valid. |
+| `tenantId` | GUID string, required | The tenant whose label applies: the tenant of the identity through which the service accessed the customer content. Labels issued by other tenants are foreign to that service and are not reported. |
 
 The value carries only what is needed to resolve the label with Purview, and
 consumers always resolve it. Display names, parent labels, priority, and
@@ -36,8 +40,9 @@ other properties come from the tenant's label catalog at resolution time,
 not from the wire. (Other authority schemes may choose to carry more; see the
 [authority-issued labels pattern](../authority-labels/index.md).)
 
-Use the native tenant's `sensitivityLabelId` and `tenantId` from [Microsoft Graph v1.0 `driveItem: extractSensitivityLabels`](https://learn.microsoft.com/en-us/graph/api/driveitem-extractsensitivitylabels?view=graph-rest-1.0),
-or the label GUID and `SiteId` in [Microsoft Information Protection metadata](https://learn.microsoft.com/en-us/information-protection/develop/concept-mip-metadata).
+Take the native tenant's label from the source system, for example the
+`sensitivityLabelId` and `tenantId` from [Microsoft Graph v1.0 `driveItem: extractSensitivityLabels`](https://learn.microsoft.com/en-us/graph/api/driveitem-extractsensitivitylabels?view=graph-rest-1.0)
+for files, or the label GUID and `SiteId` in [Microsoft Information Protection metadata](https://learn.microsoft.com/en-us/information-protection/develop/concept-mip-metadata).
 Do not substitute a name, parent label, or label group for the pair.
 
 ## Resolution and authorization
@@ -53,7 +58,7 @@ applies restrictive local policy. Hosts should rely on labels only from
 servers they have configured as trusted for that tenant. The label is a
 source claim, not an access grant or a
 replacement for Purview encryption, usage rights, or policy enforcement.
-For example, the host can block, redact, or route an excerpt under local
+For example, the host can block, redact, or route customer content under local
 policy before sending it to a model or another tool, or storing it in a log.
 
 This scheme does not encrypt or decrypt data, establish that a receiving agent
@@ -62,20 +67,20 @@ sensitive content. Emitters that need that assurance SHOULD use separate
 authorization that releases sensitive content only to specifically trusted
 agents or harnesses, even if other clients advertise `label.purview.v1`.
 
-Before returning text from protected content, the emitter must enforce the
+Before returning protected customer content, the emitter must enforce the
 applicable policy and check the current requester's
 [`EXTRACT` usage right](https://learn.microsoft.com/en-us/purview/rights-management-usage-rights)
-when the protection requires it. Being able to open or view a file does not
-by itself authorize extraction. Never pass through encrypted file bytes.
+when the protection requires it. Being able to open or view the content does
+not by itself authorize extraction. Never pass through encrypted bytes.
 
 ## Label discovery and tool errors
 
-- **Unlabeled:** Emit `labelId: null` with the source tenant ID only when
-  Purview reports that the source has no label. `null` is not a public label
-  or permission to release content.
+- **Unlabeled:** Emit `labelId: null` with the tenant ID only when Purview
+  reports that the customer content has no label. `null` is not a public
+  label or permission to release content.
 - **Content cannot be returned:** When extraction is disallowed or the server
   cannot establish rights or decrypt the content (for example, the requester
-  lacks the `EXTRACT` right or other usage rights, or the file uses
+  lacks the `EXTRACT` right or other usage rights, or the content uses
   [Double Key Encryption](https://learn.microsoft.com/en-us/purview/double-key-encryption)),
   return an MCP tool error (`isError: true`). The scheme has no field for
   withholding reasons.
@@ -89,18 +94,28 @@ failure to label and reject the content. Producers should fail the request
 rather than return content they could not label, as
 [Fabric IQ MCP does](https://github.com/modelcontextprotocol/experimental-ext-tool-annotations/issues/16#issuecomment-7848635869).
 
-## Attachment
+## Attachment and the most sensitive label
 
-Use result metadata only for a label that applies to the whole result. Use
-content-block metadata for excerpts from differently labelled sources. Where
-both result and block labels apply, evaluate both; the block does not override
-the result label.
+Attach a label to the content block holding that customer content, or to the
+result when all of the result's customer content has the same label. A user
+accesses customer content through an identity in one tenant, and the service
+applies that tenant's (native) label and ignores labels from other tenants.
+Customer content may still carry labels from other tenants (Graph can return
+them for a file), but the producer reports only the native one. If the native
+tenant has no label on the customer content, emit `labelId: null`.
 
-Each item has one label, or none. A user accesses content through an identity
-in one tenant, and the service applies that tenant's (native) label and
-ignores labels from other tenants. A file may still carry labels from
-other tenants, and Graph can return them, but the producer reports only the
-native one. If the native tenant has no label on the item, emit `labelId: null`.
+Purview orders a tenant's labels by
+[priority](https://learn.microsoft.com/en-us/purview/sensitivity-labels#label-priority-order-matters),
+where a higher priority is more sensitive. When customer content with
+different labels is combined (for example result-level and block-level
+labels, several blocks in one result, or several results in one
+conversation), the host resolves each label's priority from the tenant's
+catalog and applies the **most sensitive** label to the combined content and
+the conversation. Content generated from it inherits that label, as
+[Microsoft 365 Copilot does](https://learn.microsoft.com/en-us/copilot/microsoft-365/microsoft-365-copilot-architecture-data-protection-auditing).
+A label always outranks `null`. A label the host cannot resolve cannot be
+ranked; the host rejects the content or applies restrictive local policy, as
+above.
 
 ## Fallback through generic schemes
 
