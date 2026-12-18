@@ -22,7 +22,7 @@ mutable policy onto the wire.
   catalog or policy mapping configured by the host, not a URL chosen by the
   producer. A label assignment is a source claim, not an access grant. A
   resolved definition tells the host what the label means, not whether it was
-  correctly assigned. A missing, foreign, or unresolved label is never
+  correctly assigned. A missing or unresolved label is never
   evidence that content is public. Each authority scheme defines how its
   consumers resolve labels into handling decisions. Where customers can
   change a label's meaning, resolve against the current source of truth
@@ -56,13 +56,6 @@ mutable policy onto the wire.
   labels combine (for example, by authority-defined priority). Do not rank or
   collapse labels from different authorities unless trusted policy explicitly
   defines how.
-- **Expect several customers.** One result or conversation can contain
-  content labelled by different customers of the same authority (for example,
-  different organizations or tenants). Each label is scoped to its customer,
-  and its meaning and ranking come from that customer's policy. A host may be
-  unable to resolve another customer's (foreign) label; treat it as
-  unresolved. Do not rank labels from different customers against each other
-  unless the authority defines how.
 
 Neither the extension nor this pattern provides encryption or decryption,
 establishes that a receiving agent can be trusted to handle a label, or on its
@@ -87,5 +80,4 @@ This pattern draws on Matt Leonard's original authority-label proposal
    returned? What separate authorization limits which agents or harnesses
    may receive it?
 5. Where does a label attach (result or content block), and how do labels
-   combine when content is combined, including content labelled by
-   different customers?
+   combine when content is combined?
