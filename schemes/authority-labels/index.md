@@ -14,7 +14,10 @@ mutable policy onto the wire.
 
 - **Identify the authority and label together.** Include any organization or
   tenant scope needed to make the identity unambiguous. Names are display
-  hints, not identifiers or authorization signals.
+  hints, not identifiers or authorization signals. If consumers are expected
+  to always resolve the label, carry only the identity needed to resolve it;
+  other properties come from the authority. A scheme whose consumers may act
+  without resolving can carry more.
 - **Resolve locally against trusted policy.** Bind identities to a trusted
   catalog or policy mapping configured by the host, not a URL chosen by the
   producer. A label assignment is a source claim, not an access grant. A

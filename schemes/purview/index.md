@@ -28,16 +28,16 @@ describing one label or explicitly reporting that no label is assigned:
 | :--- | :--- | :--- |
 | `labelId` | GUID string or JSON `null`, required | The sensitivity label identifier, or `null` when the producer has confirmed that the source has no Purview label. The string `"null"` is not valid. |
 | `tenantId` | GUID string, required | For a label, its one issuing tenant, which may differ from the file's hosting tenant or the caller's tenant. When `labelId` is `null`, the tenant whose source was checked for a label; there is no issuing tenant in that case. |
-| `displayName` | string, optional | Display hint only, when available and permitted to be shared. Not part of identity, policy, or authorization. |
-| `parentLabelId` | GUID string, optional | Display hierarchy hint for a non-null label, only when supplied by the issuing tenant's catalog and permitted to be shared. Not part of identity or authorization. |
-| `contentWithheld` | string, optional | Candidate reason why the server withheld source content for this request. Illustrative reasons are `no-extract-right`, `double-key-encryption`, and `no-usage-rights`. |
+
+The value carries only what is needed to resolve the label with Purview, and
+consumers always resolve it. Display names, parent labels, priority, and
+other properties come from the tenant's label catalog at resolution time,
+not from the wire. (Other authority schemes may choose to carry more; see the
+[authority-issued labels pattern](../authority-labels/index.md).)
 
 Use the `sensitivityLabelId` and `tenantId` from [Microsoft Graph v1.0 `driveItem: extractSensitivityLabels`](https://learn.microsoft.com/en-us/graph/api/driveitem-extractsensitivitylabels?view=graph-rest-1.0),
 or the label GUID and `SiteId` in [Microsoft Information Protection metadata](https://learn.microsoft.com/en-us/information-protection/develop/concept-mip-metadata).
 Do not substitute a name, parent label, or label group for the pair.
-Do not include `displayName` or `parentLabelId` when `labelId` is `null`.
-Purview is replacing parent labels with [label groups](https://learn.microsoft.com/en-us/purview/sensitivity-labels);
-neither is an authorization signal.
 
 ## Resolution and authorization
 
@@ -65,21 +65,21 @@ when the protection requires it. Being able to open or view a file does not
 by itself authorize extraction. If extraction is disallowed or the server
 cannot establish rights or decrypt the content (including
 [Double Key Encryption](https://learn.microsoft.com/en-us/purview/double-key-encryption)),
-withhold the text; do not pass through encrypted file bytes. A withholding
-reason is a server decision for the request, not a rights list or a grant.
-Its absence does not prove that extraction was authorized.
+withhold the text; do not pass through encrypted file bytes.
 
-## Label discovery and withholding
+## Label discovery and tool errors
 
-- **Known label, content withheld:** If policy permits disclosing the label
-  and reason, emit the pair with `contentWithheld`, without source content.
-  A result or block can carry a withholding notice instead of the source.
 - **Unlabeled:** Emit `labelId: null` with the source tenant ID only when
   Purview reports that the source has no label. `null` is not a public label
   or permission to release content.
-- **Failed or unsupported discovery:** Do not emit a value. For example,
-  Graph documents a `fileDoubleKeyEncrypted` error; emit a label for such a
-  file only if an identity is independently available and may be disclosed.
+- **Content cannot be returned:** When the server cannot return content (for
+  example, the requester lacks the `EXTRACT` right, the file uses Double Key
+  Encryption, or the requester lacks usage rights), return an MCP tool error
+  (`isError: true`) rather than a labelled result without content. The
+  scheme has no field for withholding reasons.
+- **Failed or unsupported discovery:** Return a tool error, or omit the value
+  for that item. For example, Graph documents a `fileDoubleKeyEncrypted`
+  error.
 
 As the [authority-issued labels pattern](../authority-labels/index.md)
 recommends, a valid value (a GUID or `null`, with a tenant ID) means the
@@ -121,6 +121,5 @@ part of the Purview payload.
   label discovery succeeds independently of content extraction are untested.
 - Should one item carry a list of labels, and how should a mixed or derived
   result preserve the scopes of those labels?
-- Which withholding reasons can be shared safely?
 
 See the [worked per-block example](../../examples/data-labels/result-purview-labels.json).
