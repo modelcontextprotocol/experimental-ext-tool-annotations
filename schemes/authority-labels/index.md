@@ -31,10 +31,19 @@ mutable policy onto the wire.
   the authority scheme. These labels give hosts that cannot resolve the
   authority a fallback. They are not a substitute for the authority's current
   policy, and a fallback does not make an unresolved label public.
-- **Separate label discovery from release.** Distinguish an authoritative
-  unlabeled result, a known label on withheld content, and extraction that
-  failed or was unsupported. Absence of a scheme entry cannot make those
-  distinctions by itself.
+- **Make "unlabeled" an explicit, valid value.** A consumer may need to know
+  whether content has a label and, if so, which one. Schemes SHOULD let the
+  producer state that the authority reports no label (for example a `null`
+  label identifier inside an otherwise valid value), so that a valid scheme
+  value always means the producer checked with the authority. A missing or
+  malformed value then means the producer failed to attach a label, not that
+  the content is unlabeled. A consumer that needs this knowledge can reject
+  content whose scheme value is missing or invalid. A producer that cannot
+  determine the label can instead fail the request rather than return the
+  content.
+- **Separate label discovery from release.** A known label on withheld
+  content is distinct from both of the above. Report the label, if it can be
+  disclosed, without the content.
 - **Carry decisions, not static rights.** Usage rights depend on the requester
   and request. The server applies the applicable policy before disclosing
   content. If it reports a decision, the decision is for that request, not
@@ -61,8 +70,9 @@ This pattern draws on Matt Leonard's original authority-label proposal
 2. How is the identity resolved, and what happens for missing, foreign,
    unresolved, or untrusted assignments? Which properties map to generic
    schemes as a fallback?
-3. How does the producer distinguish unlabeled content, withheld content, and
-   failed or unsupported extraction?
+3. What valid value means the authority reports no label, so that a missing
+   or malformed value signals a failure to label? How is a known label on
+   withheld content reported?
 4. Who checks usage rights for the current requester, and what decision, if
    any, may be disclosed without releasing protected content? What separate
    authorization limits which agents or harnesses may receive it?

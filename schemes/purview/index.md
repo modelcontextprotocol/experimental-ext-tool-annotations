@@ -29,7 +29,7 @@ describing one label or explicitly reporting that no label is assigned:
 | `labelId` | GUID string or JSON `null`, required | The sensitivity label identifier, or `null` when the producer has confirmed that the source has no Purview label. The string `"null"` is not valid. |
 | `tenantId` | GUID string, required | For a label, its one issuing tenant, which may differ from the file's hosting tenant or the caller's tenant. When `labelId` is `null`, the tenant whose source was checked for a label; there is no issuing tenant in that case. |
 | `displayName` | string, optional | Display hint only, when available and permitted to be shared. Not part of identity, policy, or authorization. |
-| `parentLabelId` | GUID string, optional | Display hierarchy hint for an assigned label, only when supplied by the issuing tenant's catalog and permitted to be shared. Not part of identity or authorization. |
+| `parentLabelId` | GUID string, optional | Display hierarchy hint for a non-null label, only when supplied by the issuing tenant's catalog and permitted to be shared. Not part of identity or authorization. |
 | `contentWithheld` | string, optional | Candidate reason why the server withheld source content for this request. Illustrative reasons are `no-extract-right`, `double-key-encryption`, and `no-usage-rights`. |
 
 Use the `sensitivityLabelId` and `tenantId` from [Microsoft Graph v1.0 `driveItem: extractSensitivityLabels`](https://learn.microsoft.com/en-us/graph/api/driveitem-extractsensitivitylabels?view=graph-rest-1.0),
@@ -74,27 +74,20 @@ Its absence does not prove that extraction was authorized.
 - **Known label, content withheld:** If policy permits disclosing the label
   and reason, emit the pair with `contentWithheld`, without source content.
   A result or block can carry a withholding notice instead of the source.
-- **Confirmed unlabeled:** Emit `labelId: null` with the known source
-  tenant ID when reporting a confirmed absence. Do not infer this state from
-  an access denial, failed call, missing metadata, or an omitted scheme entry.
-  An explicit `null` is a claim of no assigned label, not a public label or
-  permission to release content.
-- **Failed or unsupported discovery:** Do not invent a pair or report the
-  source as unlabeled. Surface the failure or unsupported outcome separately
-  through the tool's result or error contract. For example, Graph documents a
-  `fileDoubleKeyEncrypted` error; emit a label for such a file only if an
-  identity is independently available and may be disclosed. Do not infer the
-  extraction outcome from an omitted scheme entry.
+- **Unlabeled:** Emit `labelId: null` with the source tenant ID only when
+  Purview reports that the source has no label. `null` is not a public label
+  or permission to release content.
+- **Failed or unsupported discovery:** Do not emit a value. For example,
+  Graph documents a `fileDoubleKeyEncrypted` error; emit a label for such a
+  file only if an identity is independently available and may be disclosed.
 
-Consumers should reject a malformed scheme value (including a missing
-`labelId` or `tenantId`) as invalid rather than treat it as confirmed unlabeled.
-A deployment that requires valid, assigned labels on all outgoing content
-can fail the entire request instead of returning unlabeled content, as
-[described for Fabric IQ MCP in issue #16](https://github.com/modelcontextprotocol/experimental-ext-tool-annotations/issues/16#issuecomment-7848635869).
-A client that knows this requirement from local configuration can also reject
-content when the expected label is missing, invalid, or explicitly null.
-The `data-labels` capability advertises support, not a promise that every
-response will carry an assigned label.
+As the [authority-issued labels pattern](../authority-labels/index.md)
+recommends, a valid value (a GUID or `null`, with a tenant ID) means the
+producer checked for a label. A consumer that needs to know whether content
+has a label, and which one, can treat a missing or malformed value as a
+failure to label and reject the content. A producer can also fail the whole
+request rather than return content it could not label, as
+[Fabric IQ MCP does](https://github.com/modelcontextprotocol/experimental-ext-tool-annotations/issues/16#issuecomment-7848635869).
 
 ## Attachment and multiple labels
 
@@ -128,8 +121,6 @@ part of the Purview payload.
   label discovery succeeds independently of content extraction are untested.
 - Should one item carry a list of labels, and how should a mixed or derived
   result preserve the scopes of those labels?
-- Which withholding reasons can be shared safely, and how should tools report
-  failed or unsupported discovery in a machine-readable way when no label
-  identity can be established?
+- Which withholding reasons can be shared safely?
 
 See the [worked per-block example](../../examples/data-labels/result-purview-labels.json).
