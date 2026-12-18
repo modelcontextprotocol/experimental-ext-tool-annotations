@@ -50,10 +50,19 @@ mutable policy onto the wire.
   (for example, the requester lacks rights to it), return an MCP tool error
   rather than a label without content. A label describes content that is
   returned.
-- **Keep scope and combination explicit.** Put labels on content items when
-  sources differ, and at result level only when the label applies to the whole
-  result. Do not rank or collapse labels from different authorities unless
-  trusted policy explicitly defines how.
+- **Keep scope and combination explicit.** Put labels on content blocks when
+  the content in a result is labelled differently, and at result level only
+  when the label applies to the whole result. Each scheme defines how its
+  labels combine (for example, by authority-defined priority). Do not rank or
+  collapse labels from different authorities unless trusted policy explicitly
+  defines how.
+- **Expect several customers.** One result or conversation can contain
+  content labelled by different customers of the same authority (for example,
+  different organizations or tenants). Each label is scoped to its customer,
+  and its meaning and ranking come from that customer's policy. A host may be
+  unable to resolve another customer's (foreign) label; treat it as
+  unresolved. Do not rank labels from different customers against each other
+  unless the authority defines how.
 
 Neither the extension nor this pattern provides encryption or decryption,
 establishes that a receiving agent can be trusted to handle a label, or on its
@@ -69,13 +78,14 @@ This pattern draws on Matt Leonard's original authority-label proposal
 
 1. What identifies the label and its issuing authority? Which fields are
    display-only?
-2. How is the identity resolved, and what happens for missing, foreign,
-   unresolved, or untrusted assignments? Which properties map to generic
-   schemes as a fallback?
+2. How is the identity resolved, and what happens for missing, unresolved,
+   or untrusted assignments? Which properties map to generic schemes as a
+   fallback?
 3. What valid value means the authority reports no label, so that a missing
    or malformed value signals a failure to label?
 4. Who checks usage rights for the current requester before content is
    returned? What separate authorization limits which agents or harnesses
    may receive it?
-5. Where does a label attach, and how are multiple labels, mixed sources, and
-   result-level and item-level labels handled?
+5. Where does a label attach (result or content block), and how do labels
+   combine when content is combined, including content labelled by
+   different customers?
