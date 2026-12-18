@@ -44,9 +44,9 @@ mutable policy onto the wire.
   content whose scheme value is missing or invalid. A producer that cannot
   determine the label can instead fail the request rather than return the
   content.
-- **Separate label discovery from release.** A known label on withheld
-  content is distinct from both of the above. Report the label, if it can be
-  disclosed, without the content.
+- **Report failures as tool errors.** If content cannot be returned (for
+  example, the requester lacks rights to it), return an MCP tool error rather
+  than a label without content. A label describes content that is returned.
 - **Carry decisions, not static rights.** Usage rights depend on the requester
   and request. The server applies the applicable policy before disclosing
   content. If it reports a decision, the decision is for that request, not
@@ -74,8 +74,7 @@ This pattern draws on Matt Leonard's original authority-label proposal
    unresolved, or untrusted assignments? Which properties map to generic
    schemes as a fallback?
 3. What valid value means the authority reports no label, so that a missing
-   or malformed value signals a failure to label? How is a known label on
-   withheld content reported?
+   or malformed value signals a failure to label?
 4. Who checks usage rights for the current requester, and what decision, if
    any, may be disclosed without releasing protected content? What separate
    authorization limits which agents or harnesses may receive it?
