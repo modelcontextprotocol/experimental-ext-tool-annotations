@@ -1,0 +1,28 @@
+{
+  "content": [
+    { "type": "text", "text": "Summary of Q3 customer escalations." }
+  ],
+  "_meta": {
+    "io.modelcontextprotocol/data-labels": {
+      "schemes": {
+        "basic.v1": { "sensitive": true },
+        "lineage.derivation.v1": {
+          "operation": "summary",
+          "lineageComplete": true,
+          "derivedAt": "2026-11-26T14:03:00Z",
+          "derivedFrom": [
+            {
+              "ref": "urn:example:result:7f3c",
+              "sensitive": true,
+              "authorityRef": "urn:example:acl:crm-q3",
+              "labels": {
+                "data-class.v1": { "class": "confidential" }
+              }
+            },
+            { "ref": "urn:example:result:91aa", "sensitive": false }
+          ]
+        }
+      }
+    }
+  }
+}

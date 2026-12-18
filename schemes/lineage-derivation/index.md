@@ -2,41 +2,38 @@
 title: Derivation lineage (data-labelling scheme)
 ---
 
-> ⚠️ **Experimental scheme skeleton.** This is one **data-labelling scheme** that
-> fills the [`trust-annotations`](../specification/draft/trust-annotations.mdx)
-> `evidenceRef` slot via `type: "lineage.derivation.v1"`. It is **not** an MCP
-> extension and **not** a sibling of the extensions, and it does **not** add
-> propagation rules to `trust-annotations`. See
+> ⚠️ **Experimental scheme skeleton.** An optional example scheme for the
+> [`data-labels`](../../specification/draft/data-labels.mdx) extension. Clients
+> and servers do not need to support it. Not an MCP extension, and it does
+> **not** add propagation rules to `data-labels`. See
 > [Why a scheme](#why-a-scheme-not-a-wire-field).
 
-**Scheme** — fills `trust-annotations`'s `evidenceRef` slot, selected by
-`evidenceRef.type == "lineage.derivation.v1"`. Not an extension.
+**Scheme identifier:** `lineage.derivation.v1`
 
 ## Abstract
 
-This scheme defines `lineage.derivation.v1`, an entry for the `trust-annotations`
-`evidenceRef` slot that carries **per-result derivation lineage**: which source
+This scheme defines `lineage.derivation.v1`, a `data-labels` scheme that carries **per-result derivation lineage**: which source
 results or stored items a result was derived from, and what those sources were
 labelled at derivation time. A host that implements the scheme can keep a
 source's sensitivity and access constraints attached to anything derived from
 it — a summary, an aggregate, an embedding — across a write to storage and a
 later read. It is a candidate path for the parked
-[taint persistence across the store boundary](../docs/open-questions.md#parked-sep-1913-umbrella)
+[taint persistence across the store boundary](../../docs/open-questions.md#parked-sep-1913-umbrella)
 item. The model follows *Lineage-Aware Memory Governance*
 ([doi:10.1109/ACCESS.2026.3730363](https://doi.org/10.1109/ACCESS.2026.3730363)).
 
 ## Why a scheme, not a wire field
 
-The [decision log](../docs/decisions.md) (2026-06-10) parked propagation rules on
-the SEP-1913 umbrella, and `trust-annotations` § Propagation says the extension
-does not specify them; a host MAY implement propagation locally. This scheme
+The [decision log](../../docs/decisions.md) (2026-06-10) parked propagation rules on
+the SEP-1913 umbrella, and `data-labels` leaves combination across results to
+each scheme; a host MAY implement propagation locally. This scheme
 respects that boundary. It standardizes no propagation rule for the extension.
 It only defines a record a producer can attach so that a host which *chooses* to
 enforce taint persistence has the evidence to do so after a store round-trip.
 
-The wire floor is unchanged. Per the "emit both" guidance, a producer of this
-scheme still emits the coarse `sensitive` boolean; the lineage record refines it
-for hosts that implement the scheme and is ignorable by those that don't.
+A producer of this scheme SHOULD also emit [`basic.v1`](../basic/index.md)
+`sensitive: true` when any ancestor was sensitive, so clients that only read that
+scheme get a coarse signal. Clients that read neither scheme ignore both.
 
 ## Motivation
 
@@ -64,11 +61,13 @@ read time.
 
 ### Scheme identity
 
-A `lineage.derivation.v1` record is selected by
-`evidenceRef.type == "lineage.derivation.v1"` on a `trust-annotations`
-annotation. The `digest`/`canonicalization` pair over the record is required
-exactly as for any other scheme. A client that does not implement the scheme
-MUST be able to ignore it safely.
+The record is carried inline under the `lineage.derivation.v1` key of the
+`data-labels` `schemes` object, on a result or on an individual content block.
+A client that does not implement the scheme ignores it, as for any unknown
+scheme. Absence of a record is not a claim that an item is underived.
+
+A full result is in
+[`examples/data-labels/result-lineage.json`](../../examples/data-labels/result-lineage.json).
 
 ### Payload (skeleton)
 
@@ -82,13 +81,11 @@ The record is a JSON object. Shapes below are candidates, not settled:
   "derivedFrom": [
     {
       "ref": "urn:example:result:7f3c",          // opaque, host-resolved
-      "sensitive": true,                           // ancestor's wire value at derivation time
-      "digest": "sha256:…",                        // ancestor's own evidenceRef.digest, copied verbatim
+      "sensitive": true,                           // ancestor's basic.v1 value at derivation time
+      "digest": "sha256:…",                        // digest of the ancestor's labels, copied verbatim
       "authorityRef": "urn:example:acl:crm-q3",    // optional, opaque, host-resolved
-      "evidenceRef": {                             // optional, ancestor's scheme record
-        "type": "data-class.v1",
-        "digest": "sha256:…",
-        "canonicalization": "jcs/rfc8785"
+      "labels": {                                  // optional, ancestor's data-labels schemes
+        "data-class.v1": { "class": "confidential", "regulatory": ["hipaa"] }
       }
     },
     { "ref": "urn:example:result:91aa", "sensitive": false }
@@ -100,10 +97,10 @@ The record is a JSON object. Shapes below are candidates, not settled:
 | :--- | :--- | :--- |
 | `derivedFrom` | yes | Array of ancestor entries, one per input the producer used. MAY be empty only for an original (non-derived) item. |
 | `derivedFrom[].ref` | yes | Opaque locator for the ancestor result or stored item. Meaningful only to the host or store that issued it. |
-| `derivedFrom[].sensitive` | yes | The ancestor's `trust-annotations` `sensitive` value at derivation time (`false` when absent on the ancestor). |
-| `derivedFrom[].digest` | optional | The ancestor's own `evidenceRef.digest`, copied verbatim, so a host can detect that the ancestor's evidence has since changed. |
+| `derivedFrom[].sensitive` | yes | The ancestor's [`basic.v1`](../basic/index.md) `sensitive` value at derivation time (`false` when absent on the ancestor). |
+| `derivedFrom[].digest` | optional | A digest of the ancestor's labels (or of a scheme's own evidence digest, copied verbatim), so a host can detect that the ancestor's labels have since changed. |
 | `derivedFrom[].authorityRef` | optional | Opaque reference to the access policy or entitlement that governed the ancestor. Resolved host-side; see [Authority resolution](#authority-resolution). |
-| `derivedFrom[].evidenceRef` | optional | The ancestor's scheme record pointer, in the `trust-annotations` `evidenceRef` shape (e.g. a `data-class.v1` record). |
+| `derivedFrom[].labels` | optional | The ancestor's `data-labels` `schemes` object at derivation time, or the subset the producer kept (e.g. its `data-class.v1` label). |
 | `operation` | recommended | Open string naming how the result was derived. Suggested values: `copy`, `summary`, `aggregate`, `embedding`, `transform`. Not an enum. |
 | `lineageComplete` | yes | `true` only if every input the producer used is listed. `false` when the producer knows some inputs were not recorded or were truncated. |
 | `derivedAt` | recommended | [RFC 3339](https://www.rfc-editor.org/rfc/rfc3339) timestamp of the derivation. |
@@ -115,7 +112,7 @@ an [open question](#open-questions).
 ### Authority resolution
 
 `ref` and `authorityRef` are **opaque on the wire and resolved host-side**, in
-the same way the [FIDES scheme](./ifc-fides.md#reader-set-resolution) treats a
+the same way the [FIDES scheme](../ifc-fides/index.md#reader-set-resolution) treats a
 `"private"` reader set. The record never carries reader identities or ACL
 contents. At decision time the host maps each `authorityRef` (or, absent one,
 each `ref`) to the current access policy using its own credentials, evaluates the
@@ -128,9 +125,8 @@ These are the scheme's emission rules, not propagation rules for the extension.
 
 - A producer that writes a derived item MUST list every input it used in
   `derivedFrom`. If it cannot, it MUST set `lineageComplete: false`.
-- A producer SHOULD set the wire `sensitive: true` on the derived item when any
-  ancestor had `sensitive: true`, and MUST NOT omit `sensitive` merely because
-  this record is present.
+- A producer SHOULD emit `basic.v1` `sensitive: true` on the derived item when
+  any ancestor had `sensitive: true`.
 - A producer MUST NOT drop an ancestor because the derived content no longer
   appears to contain anything from it.
 
@@ -142,8 +138,8 @@ A host that implements the scheme:
   resolvable ancestor, not only against the derived item.
 - SHOULD fail closed — deny, redact, or prompt — when `lineageComplete` is
   `false` or an ancestor cannot be resolved, if its policy requires complete
-  lineage. A host whose policy does not require it MAY fall back to the wire
-  `sensitive` floor.
+  lineage. A host whose policy does not require it MAY fall back to the
+  `basic.v1` `sensitive` flag.
 - Treats a change of authority on an ancestor (revocation, reclassification) as
   applying to its derivatives on the **next read**. This is the property a
   write-time label cannot provide.
@@ -156,8 +152,8 @@ A host that implements the scheme:
 
 ### Interaction with other schemes
 
-- **`data-class.v1`** — an ancestor's classification travels as the nested
-  `evidenceRef`, so a host can recompute the derived item's effective class
+- **`data-class.v1`** — an ancestor's classification travels in its `labels`
+  entry, so a host can recompute the derived item's effective class
   (e.g. the most restrictive ancestor class) after a store round-trip.
 - **`ifc.fides.v1`** — FIDES joins labels when data is combined. This scheme
   records *which* inputs were combined, so the join can be recomputed after the
@@ -170,8 +166,8 @@ A host that implements the scheme:
 ### Graceful degradation
 
 A client that does not implement `lineage.derivation.v1` ignores the record and
-relies on the `sensitive` floor, which a conforming producer still sets when any
-ancestor was sensitive. The limitation is real: without the scheme, a later
+relies on `basic.v1`, which a conforming producer also sets when any ancestor
+was sensitive. The limitation is real: without the scheme, a later
 revocation or reclassification of an ancestor is **not** visible, and a client
 sees only the label as it stood at write time.
 
@@ -191,7 +187,7 @@ sees only the label as it stood at write time.
 ## Security considerations
 
 - **A lineage record is a claim.** A producer can omit ancestors or mislabel
-  them. See [docs/trust-model.md](../docs/trust-model.md): `digest` makes the
+  them. See [docs/trust-model.md](../../docs/trust-model.md): `digest` makes the
   record checkable, not true.
 - **Lineage can leak.** Ancestor refs, labels, and even the number of ancestors
   can disclose information about sources the reader may not see. A consumer
@@ -208,8 +204,8 @@ sees only the label as it stood at write time.
   host to walk the graph.
 - **Deletion vs. authority change.** Is host-defined deletion enough, or should
   the scheme coordinate with a lifecycle scheme from issue #6?
-- **Locating the store.** Does `ref` need a standard shape (cf. the FIDES open
-  question on `evidenceRef.ref`) so a host can find the originating store?
+- **Locating the store.** Does `ref` need a standard shape so a host can find
+  the originating store?
 - **Size bounds.** Is a recommended cap on `derivedFrom` length useful, or
   should bounds be left to deployments?
 
@@ -230,3 +226,4 @@ sees only the label as it stood at write time.
 | Date       | Change                                                       |
 | ---------- | ------------------------------------------------------------ |
 | 2026-11-26 | Initial draft skeleton. Payload shapes are candidates pending the open questions above. |
+| 2026-12-18 | Moved to `schemes/lineage-derivation/` and carried under the `lineage.derivation.v1` key of `data-labels`; ancestor `evidenceRef` replaced by `labels`. |

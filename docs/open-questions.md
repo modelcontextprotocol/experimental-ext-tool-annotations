@@ -14,7 +14,12 @@ Tracked here rather than in the spec drafts, so the drafts stay non-temporal.
   types, and how do we coordinate with attestation SEPs (e.g. SEP-2787) so
   values don't collide?
 
-## trust-annotations
+## data-labels (formerly trust-annotations)
+
+> The items below were raised against `trust-annotations`. Under
+> [`data-labels`](../specification/draft/data-labels.mdx) the booleans are the
+> optional [`basic.v1`](../schemes/basic/index.md) scheme, so most of these are now
+> scheme questions rather than extension questions.
 
 - **Sensitivity beyond the floor.** The `sensitive` boolean is settled as the
   **lowest-common-denominator floor** — a basic, general signal every client can
@@ -24,7 +29,7 @@ Tracked here rather than in the spec drafts, so the drafts stay non-temporal.
   `evidenceRef` scheme" sufficient for regulated flows, or do some hosts need the
   classification expressible *on the wire* without a scheme? Current lean: **no
   wire escape hatch** — keep the wire floor un-rottable and push the taxonomy
-  into [`data-class.v1`](../schemes/data-class.md). Background on why a single
+  into [`data-class.v1`](../schemes/data-class/index.md). Background on why a single
   scalar/enum was rejected: sensitivity is set-theoretic not linear
   ([@JustinCappos](https://github.com/modelcontextprotocol/modelcontextprotocol/issues/711#issuecomment-2967516811)),
   reviewers wanted org-defined vocabularies
@@ -94,11 +99,11 @@ record before any rename lands:
   ([@JustinCappos](https://github.com/modelcontextprotocol/modelcontextprotocol/issues/711#issuecomment-2967516811)).
   This is a propagation property no single response annotation can guarantee on
   its own; it needs the taxonomy and `evidenceRef` stable first.
-  Candidate path: the [`lineage.derivation.v1`](../schemes/lineage-derivation.md)
+  Candidate path: the [`lineage.derivation.v1`](../schemes/lineage-derivation/index.md)
   scheme carries per-result derivation lineage so a host can re-check a derived
   item's ancestors at read time, without the extension specifying propagation.
 - **Session-level propagation rules** — escalation semantics and the
   **sequence-shape** gap: "this was call N in a flagged sequence" has no response
   annotation surface today ([marras0914](https://github.com/modelcontextprotocol/modelcontextprotocol/pull/1913)).
   A candidate `evidenceRef` scheme could carry a sequence assertion; tracked in
-  [`schemes/README.md`](../schemes/README.md).
+  [`schemes/index.md`](../schemes/index.md).

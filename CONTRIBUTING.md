@@ -12,11 +12,15 @@ inform a future Extensions Track SEP.
   specification (per [SEP-2133](https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/seps/2133-extensions.md)).
 - **Decision records** — `docs/decisions.md`. Append, do not rewrite.
 - **Open questions** — `docs/open-questions.md`.
+- **Schemas, wire examples and tests** — `schema/`, `examples/`, `tests/`.
+  Run `npm ci && npm run check` before opening a PR.
+- **Data-labelling schemes** — `schemes/`, one file per scheme. See
+  [`schemes/index.md`](schemes/index.md) for what a scheme document covers.
 
 ## What does *not* live here
 
-- Implementation code. Reference implementations live in their own
-  repositories and are linked from the relevant `specification/draft/*.mdx`.
+- Implementation code beyond small reference helpers used by tests. Reference
+  implementations live in their own repositories and are linked from the relevant `specification/draft/*.mdx`.
 - Binding specification changes. Those are made through the
   [SEP process](https://modelcontextprotocol.io/community/sep-guidelines).
 
