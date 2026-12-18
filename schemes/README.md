@@ -1,72 +1,63 @@
 # Data-labelling schemes
 
-A **scheme** is a concrete data-labelling or tool-annotation approach that fills
-the [`trust-annotations`](../specification/draft/trust-annotations.mdx)
-`evidenceRef` slot under an `evidenceRef.type` value. The extension defines a
-small, stable wire vocabulary and an open `type` pointer; a scheme defines the
-richer, out-of-band record that pointer resolves to. The wire vocabulary (notably
-`sensitive`) is a lowest-common-denominator floor every client can act on;
-schemes refine it for hosts that implement them, and a server that can classify
-more precisely is encouraged to emit **both** the floor and a scheme record.
+A **scheme** defines one kind of data label carried by the
+[`data-labels`](../specification/draft/data-labels.mdx) extension. The extension
+only says where labels go and how support is advertised. Each scheme owns its
+identifier, fields, meaning, combination rules and any suggested client
+behaviour.
 
-Schemes are **not** extensions and **not** siblings of the extensions. They are
-interchangeable: a deployment can adopt one, several, or none, and can swap them
-without changing the extension. Modelling each labelling approach as a scheme keeps
-any single academic model out of the wire root, which is the reason FIDES lives
-here rather than as a top-level extension.
+Schemes here are **examples and candidates**. None is required, listing is not
+endorsement, and a client can support any subset, including none. Several
+schemes can appear on the same response.
 
-## Schemes here
+## Drafted examples
 
-| Scheme | `evidenceRef.type` | Status | Source |
+| Scheme | Identifier | Status | Source |
 | :--- | :--- | :--- | :--- |
+| [Basic flags](./basic.md) | `basic.v1` | Example | Earlier `trust-annotations` floor (SEP-1913) |
 | [FIDES information-flow control](./ifc-fides.md) | `ifc.fides.v1` | Draft skeleton | [arXiv:2505.23643](https://arxiv.org/abs/2505.23643) |
 | [Data classification](./data-class.md) | `data-class.v1` | Draft skeleton | SEP-1913 taxonomy (`class` + regulatory scope) |
 
-## Candidate schemes (not yet drafted)
+## Proposed elsewhere (not in this repository yet)
 
-The open `type` slot is designed to carry the range of models raised in the
-[SEP-1913](https://github.com/modelcontextprotocol/modelcontextprotocol/pull/1913)
-review and the surrounding literature. Each is a candidate for its own scheme doc.
-A scheme produces a **per-result data label** a server attaches:
+| Scheme | Identifier | Where | Author |
+| :--- | :--- | :--- | :--- |
+| Derivation lineage | `lineage.derivation.v1` | [PR #12](https://github.com/modelcontextprotocol/experimental-ext-tool-annotations/pull/12) | [@sangaraju1988](https://github.com/sangaraju1988) |
+| Labels issued by an external labelling system of record | `label.authority.v1` | Drafted outside this repository; scheme PR welcome | Matt Leonard |
+| Data lifecycle / erasability | — | [Issue #6](https://github.com/modelcontextprotocol/experimental-ext-tool-annotations/issues/6) | [@cayerbe](https://github.com/cayerbe) |
 
-| Approach | Likely `type` | Source |
-| :--- | :--- | :--- |
-| Permissive information-flow labels (influence-based propagation) | `ifc.permissive.v1` | [arXiv:2410.03055](https://arxiv.org/abs/2410.03055) |
-| Contextual-integrity classification (per-task minimisation) | `ci.airgap.v1` | [arXiv:2405.05175](https://arxiv.org/abs/2405.05175) |
-| ShardGuard | — | cited in SEP-1913 |
-| Capability-token constraints (SINT) | — | SEP-1913 review thread |
-| Caller/tool cosigning | — | SEP-1913 review thread |
-| Sequence-shape audit records | — | SEP-1913 review thread |
-| Tool-call attestation (in-toto / OVERT envelopes) | — | [SEP-2787](https://github.com/modelcontextprotocol/modelcontextprotocol/pull/2787), in-toto, OVERT |
+## Candidate ideas (no draft)
 
-These are leads, not commitments. A candidate becomes a scheme when someone
-drafts it to the bar below; until then the slot simply stays open for it.
+| Approach | Source |
+| :--- | :--- |
+| Permissive information-flow labels | [arXiv:2410.03055](https://arxiv.org/abs/2410.03055) |
+| Contextual-integrity classification (AirGapAgent) | [arXiv:2405.05175](https://arxiv.org/abs/2405.05175) |
+| ShardGuard | cited in SEP-1913 |
+| Capability-token constraints (SINT) | SEP-1913 review thread |
+| Caller/tool cosigning | SEP-1913 review thread |
+| Sequence-shape audit records | SEP-1913 review thread |
+| Tool-call attestation (in-toto / OVERT envelopes) | [SEP-2787](https://github.com/modelcontextprotocol/modelcontextprotocol/pull/2787) |
 
-## Not schemes: host architectures
+Host architectures such as CaMeL and the "Design Patterns for Securing LLM
+Agents" controls decide what to *do* with data rather than labelling it, so they
+are prior art in [`related-work.md`](../docs/related-work.md), not schemes.
 
-Some models raised in the same discussion are **host/client control-flow
-architectures**, not data labels — they decide what to *do* with information,
-they don't produce a per-result record a server attaches. They are prior art (see
-[`related-work.md`](../docs/related-work.md)), not entries here:
+## Writing a scheme
 
-| Approach | Why it isn't a scheme | Source |
-| :--- | :--- | :--- |
-| CaMeL (capability-based control/data-flow) | A host runtime; a capability token it issues *could* be referenced via `evidenceRef`, but the architecture isn't a label | [arXiv:2503.18813](https://arxiv.org/abs/2503.18813) |
-| Design-pattern controls (Plan-Then-Execute, Dual LLM, Map-Reduce) | Client-side execution patterns, nothing on the wire | [arXiv:2506.08837](https://arxiv.org/abs/2506.08837) |
+A scheme document should state:
 
-## Bar for adding a scheme
+1. **Identifier** — the key used under `schemes` (see the identifier rules in
+   the extension). Include a version.
+2. **Payload** — the shape of the value, inline and/or as a reference to
+   out-of-band evidence (for example a `{type, digest, canonicalization, ref}`
+   pointer, if the scheme wants one).
+3. **Semantics** — what the label claims, how result-level and block-level
+   labels combine, and how labels combine across results.
+4. **Absence** — what a reader of this scheme should assume when the label is
+   missing. It must not be read as "safe".
+5. **Producer and consumer** — at least a candidate of each.
+6. **Optional client integration** — any client extension or interceptor the
+   author provides to apply local policy. This is optional and outside the base
+   extension.
 
-A scheme doc should state:
-
-1. **Identity** — the `evidenceRef.type` value it claims, and that it is selected
-   by `evidenceRef.type == "<value>"` on a `trust-annotations` annotation.
-2. **Payload** — the shape of the record the `evidenceRef` resolves to.
-3. **Graceful degradation** — how a client that does not implement the scheme
-   ignores it safely (the `trust-annotations` booleans and
-   `digest`/`canonicalization` pair remain meaningful regardless).
-4. **Producer/consumer** — at least a candidate emitter and consumer, so the
-   scheme is validated against real implementations rather than asserted.
-
-`type` values are coordinated through the non-binding `evidenceRef.type` registry
-noted in [`trust-annotations`](../specification/draft/trust-annotations.mdx) so
-they don't collide.
+Pick a distinct identifier and add a row above so identifiers do not collide.

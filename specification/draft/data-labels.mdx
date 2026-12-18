@@ -1,0 +1,243 @@
+---
+title: Data Labels
+---
+
+<Info>**Protocol Revision**: draft</Info>
+
+**Extension identifier:** `io.modelcontextprotocol/data-labels`
+
+> ⚠️ **Experimental draft.** This is an incubation draft of the
+> [Tool Annotations Interest Group](https://modelcontextprotocol.io/community/tool-annotations/charter).
+> It is not an official MCP specification.
+
+## Abstract
+
+This extension gives MCP a standard place to carry **data labels** defined by
+independent **labelling schemes**. It defines only the envelope: where labels go,
+how a scheme is named, and how clients and servers say which schemes they
+support. Every scheme defines its own fields and meaning.
+
+A server can publish labels from several schemes. A client can support none, one,
+or several. Labels from different schemes can sit side by side on the same
+response.
+
+Example schemes are kept in [`schemes/`](../../schemes/). None of them is
+required.
+
+## What labels do not mean
+
+A label is a claim made by whoever produced it. This extension does not make a
+label trusted, verified, or binding. In particular, a label, and the presence of
+a scheme in this repository, does **not** by itself:
+
+- establish that the producer, the data, or the label is trustworthy;
+- grant, deny, or describe access to anything;
+- require a client or host to enforce anything;
+- show compliance with any law, regulation, or standard;
+- imply endorsement by MCP, the Interest Group, or any scheme author.
+
+An absent label, an unknown scheme, or a client that ignores labels is **not** a
+safety assertion. "No label" means "no claim was made" and nothing more.
+
+## Specification
+
+The key words MUST, MUST NOT, SHOULD, SHOULD NOT and MAY are to be read as
+described in [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119).
+
+### Dependencies
+
+This extension uses the [SEP-2133](https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/seps/2133-extensions.md)
+`extensions` capability field and the base MCP `_meta` field. It has no other
+dependencies.
+
+### Scheme identifiers
+
+A **scheme identifier** is a string that names one labelling scheme, for example
+`ifc.fides.v1`. It:
+
+- MUST start with a letter or digit and contain only letters, digits, `.`, `_`,
+  `-` and `/`;
+- SHOULD include a version (for example a `.v1` suffix), so a scheme can change
+  incompatibly under a new identifier;
+- SHOULD use a prefix its author controls (for example `com.example.label.v1`)
+  when it is not listed in this repository, to avoid collisions.
+
+This repository keeps a non-binding list of known identifiers in
+[`schemes/README.md`](../../schemes/README.md). Listing is for coordination
+only.
+
+### Capability negotiation
+
+Servers and clients advertise support in their `extensions` capability. The
+settings object has one field, `schemes`, listing the scheme identifiers that
+side can produce (server) or understand (client).
+
+```json
+{
+  "capabilities": {
+    "extensions": {
+      "io.modelcontextprotocol/data-labels": {
+        "schemes": ["ifc.fides.v1", "data-class.v1"]
+      }
+    }
+  }
+}
+```
+
+- A server that may emit labels SHOULD declare the extension and list every
+  scheme it may emit.
+- A client that understands labels SHOULD declare the extension and list the
+  schemes it understands. A client that understands none MAY omit the extension
+  or send an empty `schemes` list.
+- A server SHOULD emit only schemes the client listed. A server MAY emit other
+  schemes, for example when it cannot know who will read the result downstream.
+- An advertised list is not a promise to enforce anything.
+
+### Carrying labels
+
+Labels are carried in `_meta` under the extension identifier. The value has one
+field, `schemes`: an object whose keys are scheme identifiers and whose values
+are owned entirely by that scheme.
+
+```json
+{
+  "content": [{ "type": "text", "text": "…" }],
+  "_meta": {
+    "io.modelcontextprotocol/data-labels": {
+      "schemes": {
+        "ifc.fides.v1": { "integrity": "untrusted", "confidentiality": "private" },
+        "data-class.v1": { "class": "confidential", "regulatory": ["hipaa"] }
+      }
+    }
+  }
+}
+```
+
+- Labels MAY appear on the `_meta` of any result (for example a
+  `CallToolResult` or `ReadResourceResult`), on the `_meta` of an individual
+  content block or resource content item, or both.
+- Labels MUST NOT be placed in `structuredContent` or in content text. Those are
+  read and validated by clients as tool output; `_meta` is ignored by clients
+  that do not understand it.
+- Each scheme value is defined by its scheme. This extension does not constrain
+  it beyond being valid JSON. A scheme MAY use an inline record, a reference to
+  out-of-band evidence, or both.
+- Each scheme identifier MUST appear at most once per `schemes` object. A
+  scheme that needs several labels on one object defines its own list.
+- How a block-level label combines with a result-level label of the same scheme,
+  and how labels combine across results, are defined by that scheme.
+- Different schemes on the same object are independent. No scheme's value
+  overrides, refines, or invalidates another's unless both schemes say so.
+
+Per-block labels let one result mix differently labelled items. Here each
+content block carries a label from an external labelling authority (the
+candidate `label.authority.v1` scheme) next to `ifc.fides.v1` and `basic.v1`:
+
+```json
+{
+  "content": [
+    {
+      "type": "text",
+      "text": "Q3 forecast summary from the finance workspace.",
+      "_meta": {
+        "io.modelcontextprotocol/data-labels": {
+          "schemes": {
+            "label.authority.v1": { "authority": "com.example.labels", "label": "lbl-7f3c-confidential-finance" },
+            "ifc.fides.v1": { "integrity": "trusted", "confidentiality": "private" },
+            "basic.v1": { "sensitive": true }
+          }
+        }
+      }
+    },
+    {
+      "type": "text",
+      "text": "Public press release text.",
+      "_meta": {
+        "io.modelcontextprotocol/data-labels": {
+          "schemes": {
+            "label.authority.v1": { "authority": "com.example.labels", "label": "lbl-0001-public" },
+            "ifc.fides.v1": { "integrity": "trusted", "confidentiality": "public" }
+          }
+        }
+      }
+    }
+  ]
+}
+```
+
+### Handling by clients
+
+- A client MUST ignore scheme identifiers it does not understand, and MUST NOT
+  fail a request because of them.
+- A client MUST NOT treat an unknown scheme, a missing scheme, or a missing
+  extension key as meaning the data is safe, public, trusted, or permitted.
+- A client SHOULD validate any scheme value it uses, as recommended for all
+  extension data by SEP-2133.
+- When a client forwards or stores a result, it SHOULD keep label entries it does
+  not understand unchanged rather than drop them.
+
+### Other `_meta` keys
+
+This extension uses only its own `_meta` key. Other extensions and vendor keys
+on the same `_meta` object are unaffected. A scheme MUST NOT require changes to
+other `_meta` keys, and other metadata (for example provenance or citation
+metadata defined elsewhere) can be carried alongside labels without being a
+scheme.
+
+### Lifecycle
+
+Labels describe a specific response, not a tool definition, so they do not take
+part in `notifications/tools/list_changed`.
+
+## Client and host integration (optional)
+
+This extension does not say what a client or host should do with a label. That is
+left to the scheme and to local policy. A scheme author or a host vendor MAY ship
+a separate client-side extension, plugin, or interceptor (for example a
+[SEP-2624](https://github.com/modelcontextprotocol/modelcontextprotocol/pull/2624)
+interceptor) that reads that scheme's labels and applies local policy, such as
+prompting before sending private data to a public destination.
+
+Such integrations are independent of this extension and are not required to
+implement it. A client that has none still interoperates: it ignores the labels.
+
+## Worked examples
+
+The examples in [`examples/data-labels/`](../../examples/data-labels/) are
+validated against [`schema/data-labels.schema.json`](../../schema/data-labels.schema.json)
+by `npm run check`:
+
+| File | Shows |
+| :--- | :--- |
+| `server-capabilities.json` | A server advertising three schemes. |
+| `client-capabilities-multi.json` | A client that understands two schemes. |
+| `client-capabilities-none.json` | A client with no label support (extension omitted). |
+| `result-multi-scheme.json` | One result carrying three schemes plus an unrelated vendor `_meta` key. |
+| `result-block-level.json` | A result-level label and a different scheme on one content block. |
+| `result-authority-labels.json` | Per-block labels from an external labelling authority alongside other schemes. |
+
+`examples/data-labels/read-labels.mjs` is a minimal reader showing that a client
+which supports some schemes sees only those, a client which supports none sees
+nothing, and in both cases the content and other `_meta` keys are unchanged.
+
+## Relationship to earlier drafts
+
+This extension supersedes [`trust-annotations`](./trust-annotations.mdx), which
+allowed one scheme per response and required two booleans. Those booleans are
+now the optional [`basic.v1`](../../schemes/basic.md) scheme. The identifier
+changed because these are breaking changes under SEP-2133.
+
+## Open questions
+
+- Should `schemes` allow a scheme to appear more than once on one object, or is
+  "a scheme defines its own list" enough?
+- Should block-level labels have a default rule (for example "block labels only
+  add to result labels") or is per-scheme definition enough?
+- Should the non-binding scheme list move to a shared registry outside this
+  repository once more than one IG uses it?
+
+## Changelog
+
+| Date | Change |
+| :--- | :--- |
+| 2026-12-18 | Initial draft. Generalizes `trust-annotations` to a multi-scheme envelope with capability negotiation; floor booleans move to the `basic.v1` example scheme. |

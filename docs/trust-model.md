@@ -9,8 +9,8 @@ An annotation on a tool result or definition is a **claim** made by whoever
 produced it. Nothing in these extensions assumes the producer is honest or
 competent. The value of an annotation comes from two things:
 
-1. **Verifiability.** Where a claim needs to be trusted, the `evidenceRef`
-   pointer (see [`trust-annotations`](../specification/draft/trust-annotations.mdx))
+1. **Verifiability.** Where a claim needs to be trusted, a scheme can define an
+   evidence pointer (see [`schemes/README.md`](../schemes/README.md)) that
    lets a consumer resolve and check the evidence behind it — re-hash the
    referenced record, verify a signature, check an inclusion proof — rather
    than taking the claim on faith.

@@ -2,25 +2,20 @@
 title: FIDES information-flow control (data-labelling scheme)
 ---
 
-> ⚠️ **Experimental scheme skeleton.** This is one **data-labelling scheme** that
-> fills the [`trust-annotations`](../specification/draft/trust-annotations.mdx)
-> `evidenceRef` slot via `type: "ifc.fides.v1"`. It is **not** an MCP extension
-> and **not** a sibling of the extensions — it is one interchangeable way to
-> populate the evidence a `trust-annotations` annotation carries. See
-> [Why a scheme](#why-a-scheme-not-an-extension).
+> ⚠️ **Experimental scheme skeleton.** An optional example scheme for the
+> [`data-labels`](../specification/draft/data-labels.mdx) extension. Clients and
+> servers do not need to support it. Not an MCP extension.
 
-**Scheme** — fills `trust-annotations`'s `evidenceRef` slot, selected by
-`evidenceRef.type == "ifc.fides.v1"`. Not an extension.
+**Scheme identifier:** `ifc.fides.v1`
 
 ## Abstract
 
-This scheme defines `ifc.fides.v1`, an entry for the `trust-annotations`
-`evidenceRef` slot that carries an **information-flow-control label** — integrity
+This scheme defines `ifc.fides.v1`, a `data-labels` scheme that carries an **information-flow-control label** — integrity
 plus confidentiality — following the FIDES model
 ([arXiv:2505.23643](https://arxiv.org/abs/2505.23643)). A host that implements
 deterministic information-flow control can consume these labels to decide whether
 a tool call is permitted, without baking the IFC model into the core protocol or
-into the `trust-annotations` wire surface.
+into the `data-labels` envelope.
 
 ## Why a scheme, not an extension
 
@@ -31,8 +26,8 @@ audit records were all put forward, and the literature adds more (ShardGuard, th
 (`io.modelcontextprotocol/ifc`) would make the FIDES integrity × confidentiality
 lattice the namespace root and silently foreclose those other models.
 
-As a `type` value behind the open-ended `evidenceRef` slot, the FIDES label is
-first-class while the slot stays free for every other scheme. One reviewer's
+As one scheme among several on the `data-labels` envelope, the FIDES label is
+first-class while other schemes can sit beside it on the same response. One reviewer's
 framing captured it: IFC "fits relatively well *if you use annotations*" — an
 endorsement of IFC as a scheme behind the slot, not as the wire root. The
 [`schemes/`](./README.md) folder is where these interchangeable approaches live.
@@ -59,15 +54,16 @@ half is a server willing to emit it, classifying each resource it returns (see
 
 ### Scheme identity
 
-This scheme is selected by `evidenceRef.type == "ifc.fides.v1"` on a
-`trust-annotations` annotation. A client that does not implement IFC MUST be
-able to ignore it safely (the surrounding `sensitive` / `untrusted` booleans and
-the `digest`/`canonicalization` pair remain meaningful).
+The label is carried under the `ifc.fides.v1` key of the `data-labels`
+`schemes` object. A client that does not implement IFC ignores it, as for any
+unknown scheme. Absence of the label is not a claim that data is trusted or
+public.
 
 ### Label payload
 
-The record referenced by the `evidenceRef` (and, for low-friction adoption, MAY
-be inlined by deployments that accept the wire cost) has the shape:
+The scheme value is the label itself, inline. A deployment MAY instead send an
+evidence pointer (`{ "evidenceRef": { "digest", "canonicalization", "ref" } }`)
+to a record of the same shape held out-of-band:
 
 ```jsonc
 {
@@ -133,7 +129,7 @@ reader set before joining.
 Resolution is a host-side concern, performed at policy-decision time:
 
 1. The host maps each contributing `"private"` label back to its source (e.g.
-   via the `evidenceRef.ref` locator, or its own record of which tool result
+   via the `evidenceRef.ref` locator if used, or its own record of which tool result
    carried the label).
 2. The host queries the originating system for the current reader set (e.g. a
    repository collaborators lookup) using its own credentials.
@@ -154,11 +150,12 @@ serialize it back into annotations or evidence unless a deployment explicitly op
 in. This keeps the wire free of user identities while still letting the host make a
 precise decision when it holds source provenance plus its own credentials.
 
-### Relationship to `trust-annotations`
+### Combining with other schemes
 
-The `ifc.fides.v1` label never appears without a host `trust-annotations`
-annotation carrying the `evidenceRef`. The booleans are the universally-actionable
-signal; the IFC label is the precise, host-checkable evidence behind them.
+The FIDES label is independent of other schemes on the same response. A producer
+MAY also emit [`basic.v1`](./basic.md) so clients that only read that scheme get
+a coarse signal; a natural mapping is `integrity: untrusted` → `untrusted: true`
+and `confidentiality: private` → `sensitive: true`.
 
 ## Reference implementation
 
@@ -178,15 +175,11 @@ signal; the IFC label is the precise, host-checkable evidence behind them.
 
 ## Open questions
 
-- Should the label be inlinable on `_meta.ifc` directly for low-friction
-  adoption, or always behind `evidenceRef` for schema minimalism? (Lean:
-  permit both; `evidenceRef` is canonical, inline is a convenience.)
+- Should the out-of-band `evidenceRef` form stay, or is inline enough?
 - How does GitHub Enterprise `internal` repository visibility map onto the
   `public` / `private` confidentiality model? (Audience is the whole org,
   strictly broader than collaborators — likely classified `private` and resolved
   host-side, or falls back to default policy.)
-- Registry coordination with other evidence schemes (e.g. SEP-2787) so
-  `evidenceRef.type` values don't collide.
 
 ## Changelog
 
@@ -196,3 +189,4 @@ signal; the IFC label is the precise, host-checkable evidence behind them.
 | 2026-06-15 | Confidentiality limited to `public` / `private` on the wire (dropped reader-list); added Reader-set resolution section; emitter classifies per resource, not per repository. (Review: @JoannaaKL.) |
 | 2026-06-16 | Lead the semantics with the wire-hint / host-resolved split; state the integrity-total vs confidentiality-partial asymmetry as principled (`public` = `⊤` is wire-computable, `private ⊔ private` is not); add fail-closed handling when resolution is unavailable and a no-durable-grant rule for resolved sets. (Review: @Rul1an.) |
 | 2026-06-16 | Moved out of `specification/draft/` into `schemes/`; reframed from a sibling extension draft into a data-labelling scheme — one filler of the `trust-annotations` `evidenceRef` slot, not a peer extension. |
+| 2026-12-18 | Re-pointed at the `data-labels` extension: carried under the `ifc.fides.v1` key, inline by default with an optional evidence pointer. |

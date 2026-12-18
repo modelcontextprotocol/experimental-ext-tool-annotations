@@ -14,7 +14,12 @@ Tracked here rather than in the spec drafts, so the drafts stay non-temporal.
   types, and how do we coordinate with attestation SEPs (e.g. SEP-2787) so
   values don't collide?
 
-## trust-annotations
+## data-labels (formerly trust-annotations)
+
+> The items below were raised against `trust-annotations`. Under
+> [`data-labels`](../specification/draft/data-labels.mdx) the booleans are the
+> optional [`basic.v1`](../schemes/basic.md) scheme, so most of these are now
+> scheme questions rather than extension questions.
 
 - **Sensitivity beyond the floor.** The `sensitive` boolean is settled as the
   **lowest-common-denominator floor** — a basic, general signal every client can

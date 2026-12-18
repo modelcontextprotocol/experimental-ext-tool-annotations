@@ -164,3 +164,25 @@ capable but are not universally implemented, so they cannot be the floor —
 layering the two gives universal actionability without capping what advanced
 hosts can do. This also answers the "boolean vs. richer taxonomy" tension from
 SEP-1913 review: it is not either/or, it is both, at different layers.
+
+## 2026-12-18 — `data-labels` replaces `trust-annotations` as a multi-scheme envelope
+
+**Decision.** The data-labelling extension becomes
+[`io.modelcontextprotocol/data-labels`](../specification/draft/data-labels.mdx).
+It defines only the client/server contract: servers advertise the schemes they
+can emit, clients advertise the schemes they read (zero, one or several), and
+labels are carried in `_meta` keyed by scheme identifier so several schemes can
+appear on one response. A server may emit only the schemes the client reads.
+Each scheme owns its fields, semantics and policy. The `sensitive`/`untrusted`
+booleans move to an optional example scheme, [`basic.v1`](../schemes/basic.md).
+`trust-annotations` is kept as a superseded pointer.
+
+**Rationale.** A single `evidenceRef.type` allowed only one scheme per response,
+the booleans made one vocabulary mandatory, and the name implied labels carry
+trust. Labels are claims: they do not imply trust, access, enforcement,
+compliance or endorsement, and an absent or unknown label is not a safety
+assertion. Scheme-specific client behaviour, such as interceptors that apply
+local policy, is optional and supplied by scheme authors or hosts. These are
+breaking changes, so SEP-2133 requires a new identifier. This revises the
+2026-06-16 "emit both" decision: emitting `basic.v1` alongside a richer scheme
+is now a scheme-level recommendation, not an extension requirement.
