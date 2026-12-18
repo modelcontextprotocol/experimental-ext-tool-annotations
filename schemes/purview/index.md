@@ -117,15 +117,14 @@ A label always outranks `null`. A label the host cannot resolve cannot be
 ranked; the host rejects the content or applies restrictive local policy, as
 above.
 
-## Fallback through generic schemes
+## Relationship to generic schemes
 
-Where the source policy maps faithfully to a generic scheme, producers SHOULD
-emit that scheme alongside the Purview label, subject to capability
-negotiation. For example, [`ifc.fides.v1`](../ifc-fides/index.md) can express
-confidentiality or [`basic.v1`](../basic/index.md) can carry a coarse
-`sensitive` flag. These signals can help hosts that cannot resolve Purview
-labels, but cannot replace current tenant policy or establish that a missing
-or unresolved Purview label is safe. Neither generic scheme is required as
-part of the Purview payload.
+Purview labels do not map faithfully to generic schemes such as
+[`ifc.fides.v1`](../ifc-fides/index.md) or [`basic.v1`](../basic/index.md):
+a label's meaning is tenant-defined and can change. Producers MUST NOT derive
+generic labels from a Purview label, and hosts MUST NOT treat a generic label
+as a substitute for resolving the Purview label. A producer MAY still emit
+generic schemes from its own independent knowledge of the content; those are
+separate claims.
 
 See the [worked per-block example](../../examples/data-labels/result-purview-labels.json).
