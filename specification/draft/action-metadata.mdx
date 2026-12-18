@@ -19,10 +19,10 @@ title: Action Metadata
 This extension adds a small, declarative contract to a tool's static
 `ToolAnnotations` describing **what the tool does with data**: where inputs may
 go, where outputs originate, and what real-world outcome invoking it can cause.
-Where [`trust-annotations`](./trust-annotations.mdx) classifies *data in
-transit*, this extension classifies *tool behavior*. The two are complementary
-and independently adoptable — a client can consume action metadata without
-implementing trust annotations at all.
+Where [`data-labels`](./data-labels.mdx) labels *data in transit*, this
+extension classifies *tool behavior*. The two are complementary and
+independently adoptable — a client can consume action metadata without
+implementing data labels at all.
 
 ## Motivation
 
@@ -48,7 +48,7 @@ security semantics — only action metadata distinguishes them.
 ### Dependencies
 
 This extension annotates the existing `ToolAnnotations` object returned by
-`tools/list`. It has no dependency on `trust-annotations` or on Tool Resolution.
+`tools/list`. It has no dependency on `data-labels` or on Tool Resolution.
 
 ### Fields
 
@@ -158,7 +158,7 @@ execute rather than a description it has to interpret.
 These fields are part of the **tool definition** (`ToolAnnotations`). They are
 therefore covered by `tools/list_changed`: a server that changes a tool's
 action metadata MUST emit `list_changed` as it would for any tool-definition
-change. (This is the opposite of `trust-annotations`, which is response-level.)
+change. (This is the opposite of `data-labels`, which is response-level.)
 
 ## Relationship to existing annotations
 
@@ -189,7 +189,7 @@ Tests cover each rule above.
 
 - Coexistence vs. replacement of `destructiveHint` / `readOnlyHint`.
 - Whether `destination` / `source` / `sensitivity` enums should be open strings
-  (consistent with `evidenceRef.type`) or closed enums.
+  (consistent with `data-labels` scheme identifiers) or closed enums.
 - Whether `requiresReview` needs a machine-readable *reason* (vs. a bare
   boolean) to drive good client UX.
 - Whether `undo` should name a tool on another server (e.g. a payments server
@@ -209,3 +209,4 @@ Tests cover each rule above.
 | 2026-06-15 | SEP-2061 closed in favour of this extension; this draft is now the canonical home for the field semantics. |
 | 2026-11-21 | Added optional `undo` (`tool`, `windowSec`, `argumentsFrom`) and `cost` (`currency`, `typical`, `max`), with host rules and open questions. |
 | 2026-11-29 | `cost.max` is a bound and is omitted when the server cannot give one; hosts enforcing budgets treat a missing `max` as unbounded. `undo.tool` is optional; without it, `undo` is informational and never relaxes confirmation. Both follow [ANIP](https://github.com/anip-protocol/anip)'s cost certainty and rollback window. |
+| 2026-12-18 | Point cross-references at `data-labels`, which superseded `trust-annotations`. |
