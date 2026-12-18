@@ -4,7 +4,9 @@ title: Microsoft Purview sensitivity labels (data-labelling scheme)
 
 > Optional scheme for the
 > [`data-labels`](../../specification/draft/data-labels.mdx) extension, not a
-> separate extension. See [issue #16](https://github.com/modelcontextprotocol/experimental-ext-tool-annotations/issues/16).
+> separate extension. It is a community proposal, not a Microsoft
+> specification or commitment, and is not endorsed by the Microsoft Purview or
+> Microsoft 365 Copilot teams. See [issue #16](https://github.com/modelcontextprotocol/experimental-ext-tool-annotations/issues/16).
 
 **Scheme identifier:** `label.purview.v1`
 
