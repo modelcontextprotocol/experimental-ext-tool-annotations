@@ -1,0 +1,9 @@
+{
+  "capabilities": {
+    "extensions": {
+      "io.modelcontextprotocol/primitive-annotations": {
+        "schemes": ["com.example.display-group.v1"]
+      }
+    }
+  }
+}

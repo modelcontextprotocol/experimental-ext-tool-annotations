@@ -42,6 +42,7 @@ See [docs/decisions.md](docs/decisions.md) for the decision record and
 | Identifier | Status | What it specifies | Reference implementation(s) |
 | :--- | :--- | :--- | :--- |
 | [`io.modelcontextprotocol/data-labels`](specification/draft/data-labels.mdx) | Draft | A standard place for data labels from independent **schemes**: servers advertise the schemes they emit, clients advertise the schemes they read (zero or more), and labels are carried in `_meta` keyed by scheme. Supersedes [`trust-annotations`](specification/draft/trust-annotations.mdx). | Schema, examples and tests in this repo (`npm run check`). |
+| [`io.modelcontextprotocol/primitive-annotations`](specification/draft/primitive-annotations.mdx) | Proposal | A negotiated `_meta` envelope for independent annotation schemes on tool, resource, resource template and prompt definitions. | Schema, examples and tests in this repo (`npm run check`). |
 | [`io.modelcontextprotocol/action-metadata`](specification/draft/action-metadata.mdx) | Draft skeleton | `inputMetadata` / `returnMetadata` / outcome classifiers (incl. `requires_review`) on `ToolAnnotations`, describing where inputs go, where outputs originate, and what real-world effects a tool can cause. | Originally [SEP-2061 (Action Security Metadata)](https://github.com/modelcontextprotocol/modelcontextprotocol/pull/2061) by [@rreichel3](https://github.com/rreichel3) — closed 2026-06-13 in favour of this extension; worked example `read_drafts` / `list_inbox` / `send_email`. |
 
 Each extension is proposed in its own pull request so it can be reviewed and
@@ -95,7 +96,7 @@ This repo mirrors the structure of official extension repositories such as
 ```
 specification/draft/<extension-name>.mdx   # one spec per extension (data-labels, action-metadata)
 schema/, examples/, tests/                  # JSON Schema, wire examples and tests (npm run check)
-schemes/                                    # example data-labelling schemes for data-labels (FIDES, …)
+schemes/                                    # example data-label and primitive annotation schemes
 docs/                                       # decision log, open questions, related work
 MAINTAINERS.md                              # IG facilitators
 ```

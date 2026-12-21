@@ -1,0 +1,104 @@
+---
+title: Primitive Annotations
+---
+
+<Info>**Protocol Revision**: draft</Info>
+
+**Proposed extension identifier:** `io.modelcontextprotocol/primitive-annotations`
+
+> **Experimental proposal.** This is an incubation draft of the
+> [Tool Annotations Interest Group](https://modelcontextprotocol.io/community/tool-annotations/charter),
+> not an official MCP specification.
+
+## Abstract
+
+This extension gives independent annotation schemes a common place on
+**primitive definitions**, not on results or their content. It follows the
+envelope and negotiation model of [Data Labels](./data-labels.mdx). Each scheme
+defines its own fields, meaning, validation, and applicable primitive types.
+No scheme is required.
+
+## Specification
+
+The key words MUST, MUST NOT, SHOULD, SHOULD NOT and MAY are to be read as
+described in [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119).
+
+This extension uses the [SEP-2133](https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/seps/2133-extensions.md)
+`extensions` capability and the base MCP `_meta` field. It does not depend on
+Data Labels.
+
+### Capability negotiation
+
+Servers and clients advertise the same settings object in
+`capabilities.extensions["io.modelcontextprotocol/primitive-annotations"]`:
+
+```json
+{
+  "schemes": ["undo-cost.v1", "com.example.display-group.v1"]
+}
+```
+
+The `schemes` array MUST contain unique identifiers and MAY be empty. An
+identifier MUST start with an ASCII letter or digit and use only ASCII letters,
+digits, `.`, `_`, `-`, and `/`. Authors SHOULD use a version suffix and a prefix
+they control for independently published schemes.
+
+Servers that attach annotations SHOULD list every scheme they may attach.
+Clients SHOULD list the schemes they read; clients that read none MAY send an
+empty list or omit the extension. Servers SHOULD attach only schemes the client
+advertises but MAY attach others. Advertising a scheme is not a promise to
+enforce it.
+
+### Definition metadata
+
+Annotations MAY appear in the `_meta` of a `Tool`, `Resource`,
+`ResourceTemplate`, or `Prompt` definition (for example, on an item returned by
+`tools/list`, `resources/list`, `resources/templates/list`, or `prompts/list`).
+They MUST NOT appear under this extension key on the enclosing list result,
+execution results, or content blocks.
+
+The value at `_meta["io.modelcontextprotocol/primitive-annotations"]` MUST
+contain a `schemes` object. Each scheme ID appears at most once and maps to any
+valid JSON value defined by that scheme. Several schemes can coexist on one
+definition. The envelope defines no precedence between them and leaves other
+`_meta` keys unchanged.
+
+Annotation changes are definition changes and follow the existing list-change
+rules for the corresponding primitive.
+
+### Client behavior
+
+Clients MUST ignore unknown schemes without failing the request and SHOULD
+validate scheme values before use. When forwarding or storing a definition,
+clients SHOULD preserve unknown entries unchanged. Annotations are server
+claims, not verified facts. A missing or unknown annotation does not imply
+safety, permission, or any particular behavior.
+
+## Worked example
+
+The [`tool-definition.json`](../../examples/primitive-annotations/tool-definition.json)
+example carries two schemes on one booking tool:
+
+- [`undo-cost.v1`](../../schemes/undo-cost/index.md) illustrates how the
+  experimental [undo and cost proposal in PR #11](https://github.com/modelcontextprotocol/experimental-ext-tool-annotations/pull/11)
+  by [@murthy-g](https://github.com/murthy-g) could fit in the envelope.
+- [`com.example.display-group.v1`](../../schemes/display-group/index.md)
+  suggests a display group without changing the tool's behavior.
+
+The [wire fixtures](../../examples/primitive-annotations/) and
+[envelope schema](../../schema/primitive-annotations.schema.json) are checked by
+`npm run check`.
+
+## Relationship to existing tool metadata
+
+Core `ToolAnnotations` hints such as `readOnlyHint` and `destructiveHint` stay
+where they are. [Action Metadata](./action-metadata.mdx) defines specific
+tool-behavior fields; Primitive Annotations defines only an envelope and
+neither moves nor replaces those fields.
+
+## Open questions
+
+- Should undo/cost or any existing Action Metadata fields eventually use a
+  scheme, or stay in Action Metadata?
+- If a scheme and a core hint or Action Metadata field disagree, should there
+  be shared guidance beyond the scheme's own rules and local policy?

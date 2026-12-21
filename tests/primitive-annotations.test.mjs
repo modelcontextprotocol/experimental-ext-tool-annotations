@@ -1,0 +1,94 @@
+import assert from "node:assert/strict";
+import { readFile, readdir } from "node:fs/promises";
+import test from "node:test";
+
+import { Ajv2020 } from "ajv/dist/2020.js";
+
+import {
+  declaredSchemes,
+  EXTENSION_ID,
+  readAnnotations,
+  schemesToEmit,
+} from "../examples/primitive-annotations/read-annotations.mjs";
+
+const load = async (path) =>
+  JSON.parse(await readFile(new URL(path, import.meta.url), "utf8"));
+
+const schema = await load("../schema/primitive-annotations.schema.json");
+const ajv = new Ajv2020({ strict: true });
+ajv.addSchema(schema);
+const validator = (def) => ajv.getSchema(`${schema.$id}#/$defs/${def}`);
+
+const ex = (name) => load(`../examples/primitive-annotations/${name}`);
+const server = (await ex("server-capabilities.json")).capabilities;
+const clientOne = (await ex("client-capabilities-one.json")).capabilities;
+const clientNone = (await ex("client-capabilities-none.json")).capabilities;
+const tool = await ex("tool-definition.json");
+
+test("every example conforms to the envelope schema", async () => {
+  const files = await readdir(
+    new URL("../examples/primitive-annotations/", import.meta.url),
+  );
+  for (const file of files.filter((f) => f.endsWith(".json"))) {
+    const def = file.includes("capabilities") ? "Capabilities" : "Definition";
+    const validate = validator(def);
+    const value = await ex(file);
+    assert.equal(
+      validate(value.capabilities ?? value),
+      true,
+      `${file}: ${ajv.errorsText(validate.errors)}`,
+    );
+  }
+  assert.equal(validator("Capabilities")({}), true);
+});
+
+test("malformed capabilities and definition envelopes are rejected", () => {
+  const cap = validator("Capabilities");
+  assert.equal(
+    cap({ extensions: { [EXTENSION_ID]: { schemes: ["a.v1", "a.v1"] } } }),
+    false,
+  );
+
+  const definition = validator("Definition");
+  for (const envelope of [{}, { schemes: [] }, { schemes: { "bad id": {} } }]) {
+    assert.equal(definition({ _meta: { [EXTENSION_ID]: envelope } }), false);
+  }
+});
+
+test("scheme values are opaque to the envelope", () => {
+  const annotations = validator("Annotations");
+  for (const value of [
+    true,
+    3,
+    "group",
+    null,
+    [1, 2],
+    { any: { nested: 1 } },
+  ]) {
+    assert.equal(annotations({ schemes: { "com.example.v1": value } }), true);
+  }
+});
+
+test("negotiation selects shared schemes and supports no schemes", () => {
+  assert.deepEqual(schemesToEmit(server, clientOne), [
+    "com.example.display-group.v1",
+  ]);
+  assert.deepEqual(schemesToEmit(server, clientNone), []);
+  assert.deepEqual(schemesToEmit(server, {}), []);
+});
+
+test("clients ignore unknown schemes without changing the definition", () => {
+  const before = structuredClone(tool);
+  assert.deepEqual(readAnnotations(tool, declaredSchemes(server)), {
+    ...tool._meta[EXTENSION_ID].schemes,
+  });
+  assert.deepEqual(readAnnotations(tool, declaredSchemes(clientOne)), {
+    "com.example.display-group.v1": "Travel",
+  });
+  assert.deepEqual(readAnnotations(tool, declaredSchemes(clientNone)), {});
+  assert.deepEqual(
+    readAnnotations({ name: "unannotated" }, ["undo-cost.v1"]),
+    {},
+  );
+  assert.deepEqual(tool, before);
+});
