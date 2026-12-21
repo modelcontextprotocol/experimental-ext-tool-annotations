@@ -7,6 +7,7 @@ import { Ajv as AjvDraft07 } from "ajv";
 
 import type {
   JsonObject,
+  JsonValue,
   ResolveToolRequest,
   ResolveToolResult,
   ResolvedToolAnnotations,
@@ -18,6 +19,9 @@ import type {
 export const TOOL_RESOLUTION_EXTENSION_ID =
   "io.modelcontextprotocol/tool-resolution" as const;
 export const TOOL_RESOLUTION_METHOD = "tools/resolve" as const;
+/** Optional composition partner; tool-resolution does not depend on it. */
+export const PRIMITIVE_ANNOTATIONS_EXTENSION_ID =
+  "io.modelcontextprotocol/primitive-annotations" as const;
 export const INVALID_PARAMS = -32602;
 export const INTERNAL_ERROR = -32603;
 export const METHOD_NOT_FOUND = -32601;
@@ -50,8 +54,18 @@ export class ToolResolutionError extends Error {
   }
 }
 
+export interface ToolResolverContext {
+  /**
+   * primitive-annotations scheme IDs the client declared it reads on this
+   * request. Empty when the client did not negotiate primitive-annotations;
+   * a resolver MUST NOT return schemes outside this list.
+   */
+  declaredSchemes: readonly string[];
+}
+
 export type ToolResolver = (
   arguments_: Readonly<JsonObject>,
+  context: ToolResolverContext,
 ) => Promise<ResolveToolResult> | ResolveToolResult;
 
 export interface ToolResolverRegistryOptions {
@@ -71,6 +85,13 @@ export interface EffectiveAnnotations extends ResolvedToolAnnotations {
 export interface ResolutionSelection {
   annotations: EffectiveAnnotations;
   metadata?: ResolveToolResult["_meta"];
+  /**
+   * Effective primitive-annotations scheme values for this call, present only
+   * when the client declared primitive-annotations schemes on the request.
+   * Static definition values are the default; resolved values override them
+   * for this call only.
+   */
+  schemes?: Record<string, JsonValue>;
   source: "resolved" | "static";
 }
 
@@ -162,7 +183,12 @@ export class ToolResolverRegistry {
 
     let result: ResolveToolResult;
     try {
-      result = await resolver(arguments_);
+      result = await resolver(arguments_, {
+        declaredSchemes:
+          schemesFromCapability(
+            negotiatedExtensions[PRIMITIVE_ANNOTATIONS_EXTENSION_ID],
+          ) ?? [],
+      });
     } catch (error) {
       if (error instanceof ToolResolutionError) {
         throw error;
@@ -247,10 +273,23 @@ export async function resolveAnnotationsOrStatic(options: {
   requestMeta: ToolResolutionRequestMeta;
   resolve: ResolveRequest;
 }): Promise<ResolutionSelection> {
-  const fallback = (): ResolutionSelection => ({
-    annotations: expandStaticAnnotations(options.tool.annotations),
-    source: "static",
-  });
+  const declaredSchemes = declaredPrimitiveAnnotationSchemes(
+    options.requestMeta,
+  );
+  const staticSchemes = filterSchemes(
+    readDefinitionSchemes(options.tool),
+    declaredSchemes,
+  );
+  const fallback = (): ResolutionSelection => {
+    const selection: ResolutionSelection = {
+      annotations: expandStaticAnnotations(options.tool.annotations),
+      source: "static",
+    };
+    if (staticSchemes !== undefined) {
+      selection.schemes = staticSchemes;
+    }
+    return selection;
+  };
 
   if (!isResolvableTool(options.tool)) {
     return fallback();
@@ -289,6 +328,14 @@ export async function resolveAnnotationsOrStatic(options: {
     );
     if (metadata !== undefined) {
       selection.metadata = metadata;
+    }
+    if (declaredSchemes !== undefined) {
+      const resolvedSchemes =
+        metadata?.[PRIMITIVE_ANNOTATIONS_EXTENSION_ID]?.schemes;
+      const schemes = { ...staticSchemes, ...resolvedSchemes };
+      if (Object.keys(schemes).length > 0) {
+        selection.schemes = schemes;
+      }
     }
     return selection;
   } catch (error) {
@@ -496,6 +543,18 @@ function assertMetadataWasNegotiated(
         `Resolved metadata for ${extensionId} must be an object`,
       );
     }
+    if (extensionId === PRIMITIVE_ANNOTATIONS_EXTENSION_ID) {
+      const declared = schemesFromCapability(negotiatedExtensions[extensionId]);
+      const schemes = readEnvelopeSchemes(value);
+      for (const schemeId of Object.keys(schemes)) {
+        if (!declared?.includes(schemeId)) {
+          throw new ToolResolutionError(
+            INTERNAL_ERROR,
+            `Resolver returned primitive-annotations scheme the client did not declare: ${schemeId}`,
+          );
+        }
+      }
+    }
   }
 }
 
@@ -531,7 +590,74 @@ function filterNegotiatedMetadata(
         `Resolved metadata for ${extensionId} must be an object`,
       );
     }
+    if (extensionId === PRIMITIVE_ANNOTATIONS_EXTENSION_ID) {
+      const schemes = filterSchemes(
+        readEnvelopeSchemes(value),
+        schemesFromCapability(extensions[extensionId]),
+      );
+      if (schemes !== undefined) {
+        filtered[extensionId] = { schemes };
+      }
+      continue;
+    }
     filtered[extensionId] = value;
+  }
+  return Object.keys(filtered).length > 0 ? filtered : undefined;
+}
+
+function declaredPrimitiveAnnotationSchemes(
+  requestMeta: ToolResolutionRequestMeta,
+): string[] | undefined {
+  const capabilities = requestMeta[CLIENT_CAPABILITIES_META_KEY] as unknown;
+  const extensions = isObject(capabilities)
+    ? capabilities.extensions
+    : undefined;
+  return isObject(extensions)
+    ? schemesFromCapability(extensions[PRIMITIVE_ANNOTATIONS_EXTENSION_ID])
+    : undefined;
+}
+
+function schemesFromCapability(capability: unknown): string[] | undefined {
+  if (!isObject(capability) || !Array.isArray(capability.schemes)) {
+    return undefined;
+  }
+  return capability.schemes.filter(
+    (schemeId): schemeId is string => typeof schemeId === "string",
+  );
+}
+
+function readEnvelopeSchemes(value: JsonObject): Record<string, JsonValue> {
+  const schemes = value.schemes;
+  if (!isObject(schemes) || Object.keys(value).length !== 1) {
+    throw new ToolResolutionError(
+      INTERNAL_ERROR,
+      `Resolved ${PRIMITIVE_ANNOTATIONS_EXTENSION_ID} must contain only a schemes object`,
+    );
+  }
+  return schemes as Record<string, JsonValue>;
+}
+
+function readDefinitionSchemes(tool: Tool): Record<string, JsonValue> {
+  const envelope = tool._meta?.[PRIMITIVE_ANNOTATIONS_EXTENSION_ID];
+  if (!isObject(envelope) || !isJsonObject(envelope.schemes)) {
+    return {};
+  }
+  return envelope.schemes;
+}
+
+/** Keeps only declared schemes; unknown schemes are ignored, not errors. */
+function filterSchemes(
+  schemes: Record<string, JsonValue>,
+  declared: readonly string[] | undefined,
+): Record<string, JsonValue> | undefined {
+  if (declared === undefined) {
+    return undefined;
+  }
+  const filtered: Record<string, JsonValue> = {};
+  for (const schemeId of declared) {
+    if (Object.hasOwn(schemes, schemeId)) {
+      filtered[schemeId] = schemes[schemeId]!;
+    }
   }
   return Object.keys(filtered).length > 0 ? filtered : undefined;
 }

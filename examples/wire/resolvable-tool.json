@@ -11,7 +11,9 @@
   "inputSchema": {
     "type": "object",
     "properties": {
-      "path": { "type": "string" },
+      "path": {
+        "type": "string"
+      },
       "action": {
         "type": "string",
         "enum": ["read", "append", "replace", "delete"]
@@ -33,6 +35,13 @@
   "_meta": {
     "io.modelcontextprotocol/tool-resolution": {
       "resolvable": true
+    },
+    "io.modelcontextprotocol/primitive-annotations": {
+      "schemes": {
+        "webmcp.tool-annotations.v1": {
+          "effectHint": "consequential"
+        }
+      }
     }
   }
 }

@@ -4,6 +4,7 @@ import test from "node:test";
 import {
   INVALID_PARAMS,
   MISSING_REQUIRED_CLIENT_CAPABILITY,
+  PRIMITIVE_ANNOTATIONS_EXTENSION_ID,
   TOOL_RESOLUTION_EXTENSION_ID,
   ToolResolutionError,
   ToolResolverRegistry,
@@ -524,4 +525,161 @@ test("uses unique JSON-RPC ids for concurrent resolutions", async () => {
   ]);
 
   assert.equal(new Set(ids).size, 2);
+});
+
+const PA = PRIMITIVE_ANNOTATIONS_EXTENSION_ID;
+const SCHEME = "webmcp.tool-annotations.v1";
+
+const annotatedTool: Tool = {
+  ...tool,
+  _meta: {
+    [TOOL_RESOLUTION_EXTENSION_ID]: { resolvable: true },
+    [PA]: {
+      schemes: {
+        [SCHEME]: { effectHint: "consequential" },
+        "com.example.display-group.v1": "Files",
+      },
+    },
+  },
+};
+
+function requestWithSchemes(
+  arguments_: Record<string, string>,
+  schemes: string[],
+): ResolveToolRequest {
+  const base = request(arguments_);
+  base.params._meta = {
+    ...base.params._meta,
+    "io.modelcontextprotocol/clientCapabilities": {
+      extensions: {
+        [TOOL_RESOLUTION_EXTENSION_ID]: {},
+        [PA]: { schemes },
+      },
+    },
+  };
+  return base;
+}
+
+const readAnnotations = {
+  readOnlyHint: true,
+  destructiveHint: false,
+  idempotentHint: true,
+  openWorldHint: false,
+};
+
+function resolverReturning(schemes: Record<string, unknown>) {
+  return (): ResolveToolResult => ({
+    resultType: "complete",
+    name: "manage_files",
+    annotations: readAnnotations,
+    _meta: { [PA]: { schemes } } as NonNullable<ResolveToolResult["_meta"]>,
+  });
+}
+
+test("returns resolved primitive-annotations schemes the client declared", async () => {
+  const registry = new ToolResolverRegistry({
+    tools: [annotatedTool],
+    resolvers: {
+      manage_files: resolverReturning({ [SCHEME]: { effectHint: "none" } }),
+    },
+  });
+
+  const result = await registry.resolve(
+    requestWithSchemes({ action: "read" }, [SCHEME]),
+  );
+  assert.deepEqual(result.annotations, readAnnotations);
+  assert.deepEqual(result._meta?.[PA], {
+    schemes: { [SCHEME]: { effectHint: "none" } },
+  });
+});
+
+test("rejects resolved schemes the client did not declare", async () => {
+  const registry = new ToolResolverRegistry({
+    tools: [annotatedTool],
+    resolvers: {
+      manage_files: resolverReturning({ "undo-cost.v1": {} }),
+    },
+  });
+
+  await assert.rejects(
+    registry.resolve(requestWithSchemes({ action: "read" }, [SCHEME])),
+    /did not declare: undo-cost\.v1/,
+  );
+});
+
+test("rejects primitive-annotations metadata when the client did not negotiate it", async () => {
+  const registry = new ToolResolverRegistry({
+    tools: [annotatedTool],
+    resolvers: {
+      manage_files: resolverReturning({ [SCHEME]: { effectHint: "none" } }),
+    },
+  });
+
+  await assert.rejects(
+    registry.resolve(request({ action: "read" })),
+    /unnegotiated extension/,
+  );
+});
+
+test("client overlays resolved schemes on declared static schemes for one call", async () => {
+  const selection = await resolveAnnotationsOrStatic({
+    tool: annotatedTool,
+    arguments: { action: "read" },
+    requestMeta: requestWithSchemes({ action: "read" }, [
+      SCHEME,
+      "com.example.display-group.v1",
+    ]).params._meta!,
+    resolve: async () =>
+      resolverReturning({
+        [SCHEME]: { effectHint: "none" },
+        "undo-cost.v1": {},
+      })(),
+  });
+
+  assert.equal(selection.source, "resolved");
+  assert.deepEqual(selection.annotations, {
+    title: "Manage files",
+    ...readAnnotations,
+  });
+  assert.deepEqual(selection.schemes, {
+    [SCHEME]: { effectHint: "none" },
+    "com.example.display-group.v1": "Files",
+  });
+  assert.deepEqual(selection.metadata?.[PA], {
+    schemes: { [SCHEME]: { effectHint: "none" } },
+  });
+});
+
+test("client falls back to declared static schemes on resolution failure", async () => {
+  const selection = await resolveAnnotationsOrStatic({
+    tool: annotatedTool,
+    arguments: { action: "delete" },
+    requestMeta: requestWithSchemes({ action: "delete" }, [SCHEME]).params
+      ._meta!,
+    resolve: async () => {
+      throw new ToolResolutionError(-32603, "temporarily unavailable");
+    },
+  });
+
+  assert.equal(selection.source, "static");
+  assert.deepEqual(selection.schemes, {
+    [SCHEME]: { effectHint: "consequential" },
+  });
+});
+
+test("classic annotations resolve without primitive-annotations", async () => {
+  const selection = await resolveAnnotationsOrStatic({
+    tool: annotatedTool,
+    arguments: { action: "read" },
+    requestMeta: request({ action: "read" }).params._meta!,
+    resolve: async () => ({
+      resultType: "complete",
+      name: "manage_files",
+      annotations: readAnnotations,
+    }),
+  });
+
+  assert.equal(selection.source, "resolved");
+  assert.equal(selection.schemes, undefined);
+  assert.equal(selection.annotations.readOnlyHint, true);
 });

@@ -77,8 +77,31 @@ export interface ResolvableTool extends Tool {
 /** The extension currently defines no capability settings. */
 export type ToolResolutionCapability = Record<string, never>;
 
+/**
+ * Settings object of the separate io.modelcontextprotocol/primitive-annotations
+ * extension. Typed here only because tool-resolution can optionally compose
+ * with it; tool-resolution does not require it.
+ */
+export type PrimitiveAnnotationsCapability = {
+  /** Scheme IDs the peer emits (server) or reads (client). */
+  schemes: string[];
+};
+
+/**
+ * The primitive-annotations envelope, as returned by tools/resolve. Each entry
+ * is the scheme's value resolved for this one call.
+ */
+export type PrimitiveAnnotationsEnvelope = {
+  /** Resolved values keyed by scheme ID. Only schemes the client declared it reads. */
+  schemes: {
+    [schemeId: string]: JsonValue;
+  };
+};
+
 export interface ToolResolutionExtensions {
   "io.modelcontextprotocol/tool-resolution": ToolResolutionCapability;
+  /** Optional: present only when the client also negotiates primitive-annotations. */
+  "io.modelcontextprotocol/primitive-annotations"?: PrimitiveAnnotationsCapability;
   [key: string]: JsonObject;
 }
 
@@ -116,7 +139,7 @@ export interface ResolveToolRequest {
 }
 
 /**
- * Argument-specific pre-execution metadata.
+ * Runtime annotations for one specific call.
  *
  * Tool identity and schemas remain authoritative from tools/list and therefore
  * cannot appear here.
@@ -126,13 +149,22 @@ export interface ResolveToolResult {
   resultType: "complete";
   /** Tool name, used only to correlate the result with the request. */
   name: string;
-  /** Complete effective values for the four resolvable core behavior hints. */
+  /**
+   * Core ToolAnnotations behavior hints resolved for this call. This is the
+   * baseline and needs no other extension.
+   */
   annotations: ResolvedToolAnnotations;
   /** Core result metadata plus metadata owned by negotiated extensions. */
   _meta?: ToolResolutionResultMeta;
 }
 
 export interface ToolResolutionResultMeta {
+  /**
+   * Optional composition with primitive-annotations: scheme values resolved for
+   * this call. Present only when the client negotiated primitive-annotations on
+   * this request, and limited to the schemes it declared.
+   */
+  "io.modelcontextprotocol/primitive-annotations"?: PrimitiveAnnotationsEnvelope;
   [key: string]: JsonObject;
 }
 

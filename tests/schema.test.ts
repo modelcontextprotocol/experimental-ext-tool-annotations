@@ -12,6 +12,8 @@ const examples = [
   ["ResolveToolRequest", "resolve-request.json"],
   ["ResolveToolResultResponse", "resolve-response.json"],
   ["ResolvableTool", "resolvable-tool.json"],
+  ["ResolveToolRequest", "resolve-request-with-schemes.json"],
+  ["ResolveToolResultResponse", "resolve-response-with-schemes.json"],
 ] as const;
 
 test("wire examples conform to the generated schema", async () => {
@@ -35,5 +37,31 @@ test("wire examples conform to the generated schema", async () => {
       true,
       `${file}: ${ajv.errorsText(validate.errors)}`,
     );
+  }
+});
+
+test("resolved schemes use the primitive-annotations envelope", async () => {
+  const load = async (path: string) =>
+    JSON.parse(await readFile(new URL(path, import.meta.url), "utf8"));
+  const envelope = await load("../schema/primitive-annotations.schema.json");
+  const webmcp = await load("../schemes/webmcp-tool-annotations/schema.json");
+  const ajv = new Ajv2020({ strict: false });
+  ajv.addSchema(envelope);
+  const validateEnvelope = ajv.getSchema(`${envelope.$id}#/$defs/Annotations`);
+  const validateScheme = ajv.compile(webmcp);
+  assert.ok(validateEnvelope);
+
+  const response = await load(
+    "../examples/wire/resolve-response-with-schemes.json",
+  );
+  const resolved =
+    response.result._meta["io.modelcontextprotocol/primitive-annotations"];
+  assert.equal(
+    validateEnvelope(resolved),
+    true,
+    ajv.errorsText(validateEnvelope.errors),
+  );
+  for (const value of Object.values(resolved.schemes)) {
+    assert.equal(validateScheme(value), true);
   }
 });

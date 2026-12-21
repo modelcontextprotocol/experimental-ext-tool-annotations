@@ -42,17 +42,32 @@ Extension-defined tools/resolve request.
 
 ## ResolveToolResult
 
-Argument-specific pre-execution metadata.
+Runtime annotations for one specific call.
 
 Tool identity and schemas remain authoritative from tools/list and therefore
 cannot appear here.
 
-| Field         | Required | Type                       | Description                                                            |
-| :------------ | :------- | :------------------------- | :--------------------------------------------------------------------- |
-| `resultType`  | yes      | `string`                   | Core result discriminator required by the current MCP protocol.        |
-| `name`        | yes      | `string`                   | Tool name, used only to correlate the result with the request.         |
-| `annotations` | yes      | `ResolvedToolAnnotations`  | Complete effective values for the four resolvable core behavior hints. |
-| `_meta`       | no       | `ToolResolutionResultMeta` | Core result metadata plus metadata owned by negotiated extensions.     |
+| Field         | Required | Type                       | Description                                                                                                    |
+| :------------ | :------- | :------------------------- | :------------------------------------------------------------------------------------------------------------- |
+| `resultType`  | yes      | `string`                   | Core result discriminator required by the current MCP protocol.                                                |
+| `name`        | yes      | `string`                   | Tool name, used only to correlate the result with the request.                                                 |
+| `annotations` | yes      | `ResolvedToolAnnotations`  | Core ToolAnnotations behavior hints resolved for this call. This is the baseline and needs no other extension. |
+| `_meta`       | no       | `ToolResolutionResultMeta` | Core result metadata plus metadata owned by negotiated extensions.                                             |
+
+## ToolResolutionResultMeta
+
+| Field                                           | Required | Type                           | Description                                                                                                                                                                                                   |
+| :---------------------------------------------- | :------- | :----------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `io.modelcontextprotocol/primitive-annotations` | no       | `PrimitiveAnnotationsEnvelope` | Optional composition with primitive-annotations: scheme values resolved for this call. Present only when the client negotiated primitive-annotations on this request, and limited to the schemes it declared. |
+
+## PrimitiveAnnotationsEnvelope
+
+The primitive-annotations envelope, as returned by tools/resolve. Each entry is
+the scheme's value resolved for this one call.
+
+| Field     | Required | Type     | Description                                                                    |
+| :-------- | :------- | :------- | :----------------------------------------------------------------------------- |
+| `schemes` | yes      | `object` | Resolved values keyed by scheme ID. Only schemes the client declared it reads. |
 
 ## ResolveToolResultResponse
 

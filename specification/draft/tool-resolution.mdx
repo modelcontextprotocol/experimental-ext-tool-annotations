@@ -6,10 +6,13 @@ title: Tool Resolution
 
 **Extension identifier:** `io.modelcontextprotocol/tool-resolution`
 
-> ⚠️ **Experimental draft.** This extension adapts
+> ⚠️ **Experimental draft.** This is an incubation draft of the
+> [Tool Annotations Interest Group](https://modelcontextprotocol.io/community/tool-annotations/charter).
+> It is not an official MCP specification, and its shape and name may change. It
+> adapts
 > [SEP-1862: Tool Resolution](https://github.com/modelcontextprotocol/modelcontextprotocol/pull/1862)
-> from a proposed core method into an optional extension using the negotiation
-> framework established by
+> (pre-flight checks) from a proposed core method into an optional extension
+> using the negotiation framework of
 > [SEP-2133](https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/seps/2133-extensions.md).
 
 ## Abstract
@@ -19,14 +22,30 @@ can depend on its arguments. A multi-action file tool may read, append, replace,
 or delete; its static `ToolAnnotations` must conservatively describe the most
 risky possibility, which can cause confirmation fatigue for safe calls.
 
-This extension lets a client submit the exact intended tool name and arguments
-to an extension-defined `tools/resolve` method before `tools/call`. The server
-returns argument-specific behavior annotations and metadata owned by other
-negotiated extensions, without executing the tool or replacing any part of its
-identity or schemas.
+This extension surfaces **runtime annotations**: annotations resolved for one
+specific call. A client submits the exact intended tool name and arguments to an
+extension-defined `tools/resolve` method before `tools/call`. The server returns
+the core `ToolAnnotations` behavior hints resolved for that call, without
+executing the tool or replacing any part of its identity or schemas.
+
+Classic `ToolAnnotations` are the baseline and need no other extension. If the
+client has also negotiated [Primitive Annotations](./primitive-annotations.mdx),
+the result MAY also carry resolved values for the primitive-annotations schemes
+the client declared it reads. This is an optional composition, not a dependency.
+
+Static annotations on the tool definition remain the conservative default.
+Resolved annotations apply only to the call they were resolved for.
 
 The extension is optional. A core MCP client can ignore it and call every tool
 using the static `tools/list` definition.
+
+### Which extension?
+
+| You want to annotate…                                                      | Use                                                                                               |
+| :------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------ |
+| What a tool, resource or prompt _is_ or _does_, for every call             | Core `ToolAnnotations`, or [Primitive Annotations](./primitive-annotations.mdx) on the definition |
+| What one specific tool call _will do_, given its arguments, before it runs | Tool Resolution (this extension)                                                                  |
+| What a request _returned_                                                  | [Data Labels](./data-labels.mdx)                                                                  |
 
 ## Motivation
 
@@ -51,6 +70,10 @@ estimates, without permitting the response to mutate the selected tool.
 
 ## Dependencies and naming
 
+Extensions can add methods (verbs), not only `_meta` fields and capability
+settings. An extension-defined method exists only when both sides negotiated the
+extension that defines it. `tools/resolve` is such a method.
+
 This extension depends on:
 
 - Core `tools/list`, `tools/call`, `Tool`, `ToolAnnotations`, and `_meta`.
@@ -58,6 +81,11 @@ This extension depends on:
   MCP extension framework.
 - For the current draft protocol, the per-request request metadata and
   `server/discover` behavior introduced by stateless MCP.
+
+It does **not** depend on Primitive Annotations, Data Labels or Action Metadata.
+The
+[composition with Primitive Annotations](#optional-composition-with-primitive-annotations)
+applies only when the client negotiates both extensions.
 
 `tools/resolve` is an **extension-defined custom method**, not a core MCP
 method. The name is retained from SEP-1862 because it resolves metadata for the
@@ -231,7 +259,7 @@ argument after resolution MUST resolve again before relying on the metadata.
 | :------------ | :------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `resultType`  | yes      | Core result discriminator. MUST be `"complete"`.                                                                                                            |
 | `name`        | yes      | Stable correlation field; MUST equal the requested tool name.                                                                                               |
-| `annotations` | yes      | Complete effective values for the four resolvable core behavior hints.                                                                                      |
+| `annotations` | yes      | Core `ToolAnnotations` behavior hints resolved for this call: complete values for the four resolvable hints. This is the baseline.                          |
 | `_meta`       | no       | Core result metadata plus objects owned by other extensions negotiated on this request. Unrecognized or unnegotiated extension keys are ignored by clients. |
 
 `annotations.title` is deliberately absent. Human-readable title, tool name,
@@ -240,17 +268,83 @@ description, icons, input schema, and output schema remain authoritative from
 
 ### Immutable and resolvable surfaces
 
-| Surface                         | Source of truth                            | Resolution behavior                                                  |
-| :------------------------------ | :----------------------------------------- | :------------------------------------------------------------------- |
-| `name`                          | `tools/list`                               | Returned unchanged only for correlation; MUST NOT redefine identity. |
-| `title`, `description`, `icons` | `tools/list`                               | MUST NOT be returned or changed.                                     |
-| `inputSchema`, `outputSchema`   | `tools/list`                               | MUST NOT be returned or changed.                                     |
-| Four core behavior hints        | `tools/resolve.result.annotations`         | Complete per-call replacement when resolution succeeds.              |
-| Other extension metadata        | `tools/resolve.result._meta[extension-id]` | Allowed only for extensions negotiated on the current request.       |
+| Surface                         | Source of truth                                                               | Resolution behavior                                                                          |
+| :------------------------------ | :---------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------- |
+| `name`                          | `tools/list`                                                                  | Returned unchanged only for correlation; MUST NOT redefine identity.                         |
+| `title`, `description`, `icons` | `tools/list`                                                                  | MUST NOT be returned or changed.                                                             |
+| `inputSchema`, `outputSchema`   | `tools/list`                                                                  | MUST NOT be returned or changed.                                                             |
+| Four core behavior hints        | `tools/resolve.result.annotations`                                            | Complete per-call replacement when resolution succeeds.                                      |
+| Primitive-annotations schemes   | `tools/resolve.result._meta["io.modelcontextprotocol/primitive-annotations"]` | Optional. Per-scheme replacement for this call only; limited to schemes the client declared. |
+| Other extension metadata        | `tools/resolve.result._meta[extension-id]`                                    | Allowed only for extensions negotiated on the current request.                               |
 
 This dedicated result resolves the review concern raised on SEP-1862: a full
 replacement `Tool` could change `inputSchema` after the client had already
 selected arguments. No replacement `Tool` exists in this extension.
+
+### Optional composition with Primitive Annotations
+
+When the current request's client capabilities include both this extension and
+`io.modelcontextprotocol/primitive-annotations`, the server MAY return resolved
+scheme values in the same envelope that Primitive Annotations uses on
+definitions:
+
+```json
+{
+  "_meta": {
+    "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+    "io.modelcontextprotocol/clientCapabilities": {
+      "extensions": {
+        "io.modelcontextprotocol/tool-resolution": {},
+        "io.modelcontextprotocol/primitive-annotations": {
+          "schemes": ["webmcp.tool-annotations.v1"]
+        }
+      }
+    }
+  }
+}
+```
+
+```json
+{
+  "resultType": "complete",
+  "name": "manage_files",
+  "annotations": {
+    "readOnlyHint": true,
+    "destructiveHint": false,
+    "idempotentHint": true,
+    "openWorldHint": false
+  },
+  "_meta": {
+    "io.modelcontextprotocol/primitive-annotations": {
+      "schemes": {
+        "webmcp.tool-annotations.v1": { "effectHint": "none" }
+      }
+    }
+  }
+}
+```
+
+Rules:
+
+1. The server MUST NOT return this key unless the client advertised
+   `io.modelcontextprotocol/primitive-annotations` on the current request.
+2. The server MUST return only scheme IDs listed in that client's `schemes`
+   array. This is stricter than Primitive Annotations' definition rule (which
+   says SHOULD) because the result answers one client's request.
+3. The value MUST be a Primitive Annotations envelope: an object containing only
+   a `schemes` object. Each scheme value follows that scheme's own definition.
+4. A resolved scheme value replaces the static definition value for that scheme,
+   for this call only. A declared scheme that is absent from the result keeps
+   its static definition value.
+5. Static definition values are the conservative default. Each scheme defines
+   whether, and how, a resolved value is bounded by its static value. Where a
+   scheme defines no such rule, a client SHOULD apply local policy when the
+   resolved value is less cautious than the static one.
+6. Clients MUST ignore resolved schemes they did not declare, and MUST NOT
+   reject the whole result because of them.
+
+The `annotations` field is still required. A server that returns resolved
+schemes still returns the resolved core hints.
 
 ## Behavior
 
@@ -274,9 +368,10 @@ selected arguments. No replacement `Tool` exists in this extension.
    requires performing the operation, the server MUST return an error and retain
    the static fallback.
 9. The server MUST emit extension-owned result `_meta` only for extensions
-   advertised by the client on the current request. Core result metadata, such
-   as `io.modelcontextprotocol/serverInfo`, follows the core protocol and is not
-   subject to extension negotiation.
+   advertised by the client on the current request. For Primitive Annotations,
+   it MUST also limit schemes to those the client declared. Core result
+   metadata, such as `io.modelcontextprotocol/serverInfo`, follows the core
+   protocol and is not subject to extension negotiation.
 
 ### Client requirements
 
@@ -295,6 +390,9 @@ selected arguments. No replacement `Tool` exists in this extension.
    core result metadata.
 6. The client MUST NOT call `tools/call` after an invalid-arguments error
    without correcting the arguments.
+7. When it negotiated Primitive Annotations, the client MUST apply resolved
+   scheme values only to the resolved call and MUST keep using the static
+   definition values for every other call.
 
 ## Fallback and errors
 
@@ -307,8 +405,9 @@ selected arguments. No replacement `Tool` exists in this extension.
 
 If the server does not advertise support, the tool is unmarked, resolution is
 skipped, or a non-argument resolution error occurs, the client uses the
-`tools/list` annotations with normal core defaults. Lack of this extension never
-disables `tools/call`.
+`tools/list` annotations with normal core defaults, and the static definition
+values of any primitive-annotations schemes it reads. Lack of this extension
+never disables `tools/call`.
 
 Static metadata is the conservative fallback, not an assertion that resolution
 will succeed. A client MAY choose to abort instead of falling back when its
@@ -322,7 +421,7 @@ defines no cache-control field:
 - Clients MUST NOT reuse a result for different arguments or a later call.
 - Clients SHOULD resolve as late as practical, after arguments are final.
 - Any `tools/list_changed` event or refreshed tool definition invalidates
-  outstanding resolutions for that tool.
+  outstanding resolutions for that tool, including resolved scheme values.
 - Servers MAY consult changing state while resolving, so identical requests are
   not required to produce identical metadata indefinitely.
 
@@ -358,7 +457,7 @@ sequenceDiagram
     Model->>Client: Select tool and complete arguments
     Client->>Server: tools/resolve(name, arguments) + capability
     Server->>Server: Validate arguments and compute metadata only
-    Server-->>Client: name + resolved annotations + negotiated extension _meta
+    Server-->>Client: name + resolved ToolAnnotations (+ declared schemes if negotiated)
     Client->>Client: Apply trust and confirmation policy
     Client->>Server: tools/call(same name, same arguments)
     Server-->>Client: Tool result
@@ -372,7 +471,8 @@ The repository includes:
 - A metadata-only server registry and client fallback helper in
   `src/reference.ts`.
 - A runnable `manage_files` example in `examples/manage-files.ts`.
-- Wire examples in `examples/wire/`.
+- Wire examples in `examples/wire/`, with and without the Primitive Annotations
+  composition.
 - Generated JSON Schema at `schema/tool-resolution.schema.json`.
 - Generated type documentation at `docs/generated/tool-resolution-types.md`.
 
@@ -381,17 +481,23 @@ format-check, and execute the example.
 
 ## Relationship to other extensions
 
-Tool Resolution does not depend on `trust-annotations` or `action-metadata`.
-Those extensions remain independently useful with static metadata. A future
-revision of another extension MAY define an object under
-`ResolveToolResult._meta[its-extension-identifier]`, including its conservative
-fallback and trust semantics.
+- **Primitive Annotations:** optional composition, described above. Tool
+  Resolution does not require it, and Primitive Annotations does not require
+  Tool Resolution. Definitions keep their static schemes; `tools/resolve`
+  returns per-call values in the same envelope.
+- **Data Labels:** unrelated. Data Labels annotate what a call _returned_; Tool
+  Resolution annotates what a call _will do_ before it runs.
+- **Action Metadata:** independent. A future revision MAY define a resolved
+  object under `ResolveToolResult._meta[its-extension-identifier]`, including
+  its conservative fallback and trust semantics, or publish its fields as a
+  primitive-annotations scheme.
 
 This keeps one pre-execution exchange without returning an open-ended
 replacement `Tool`.
 
 ## Changelog
 
-| Date       | Change                                                                                                                          |
-| :--------- | :------------------------------------------------------------------------------------------------------------------------------ |
-| 2026-08-20 | Initial experimental extension draft, adapted from SEP-1862 with per-request capability negotiation and a metadata-only result. |
+| Date       | Change                                                                                                                                                             |
+| :--------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-08-20 | Initial experimental extension draft, adapted from SEP-1862 with per-request capability negotiation and a metadata-only result.                                    |
+| 2026-12-21 | Framed as a runtime-annotations extension. Core `ToolAnnotations` remain the baseline; added optional composition with Primitive Annotations for declared schemes. |

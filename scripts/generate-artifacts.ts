@@ -59,6 +59,8 @@ function renderDocs(schema: { $defs?: Record<string, unknown> }): string {
     "ResolveToolRequestParams",
     "ResolveToolRequest",
     "ResolveToolResult",
+    "ToolResolutionResultMeta",
+    "PrimitiveAnnotationsEnvelope",
     "ResolveToolResultResponse",
   ];
 

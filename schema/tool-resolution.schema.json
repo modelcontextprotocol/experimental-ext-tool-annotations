@@ -219,11 +219,45 @@
       },
       "description": "The extension currently defines no capability settings."
     },
+    "PrimitiveAnnotationsCapability": {
+      "type": "object",
+      "properties": {
+        "schemes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Scheme IDs the peer emits (server) or reads (client)."
+        }
+      },
+      "required": ["schemes"],
+      "additionalProperties": false,
+      "description": "Settings object of the separate io.modelcontextprotocol/primitive-annotations extension. Typed here only because tool-resolution can optionally compose with it; tool-resolution does not require it."
+    },
+    "PrimitiveAnnotationsEnvelope": {
+      "type": "object",
+      "properties": {
+        "schemes": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "description": "Resolved values keyed by scheme ID. Only schemes the client declared it reads."
+        }
+      },
+      "required": ["schemes"],
+      "additionalProperties": false,
+      "description": "The primitive-annotations envelope, as returned by tools/resolve. Each entry is the scheme's value resolved for this one call."
+    },
     "ToolResolutionExtensions": {
       "type": "object",
       "properties": {
         "io.modelcontextprotocol/tool-resolution": {
           "$ref": "#/$defs/ToolResolutionCapability"
+        },
+        "io.modelcontextprotocol/primitive-annotations": {
+          "$ref": "#/$defs/PrimitiveAnnotationsCapability",
+          "description": "Optional: present only when the client also negotiates primitive-annotations."
         }
       },
       "required": ["io.modelcontextprotocol/tool-resolution"],
@@ -313,7 +347,7 @@
         },
         "annotations": {
           "$ref": "#/$defs/ResolvedToolAnnotations",
-          "description": "Complete effective values for the four resolvable core behavior hints."
+          "description": "Core ToolAnnotations behavior hints resolved for this call. This is the baseline and needs no other extension."
         },
         "_meta": {
           "$ref": "#/$defs/ToolResolutionResultMeta",
@@ -322,10 +356,16 @@
       },
       "required": ["resultType", "name", "annotations"],
       "additionalProperties": false,
-      "description": "Argument-specific pre-execution metadata.\n\nTool identity and schemas remain authoritative from tools/list and therefore cannot appear here."
+      "description": "Runtime annotations for one specific call.\n\nTool identity and schemas remain authoritative from tools/list and therefore cannot appear here."
     },
     "ToolResolutionResultMeta": {
       "type": "object",
+      "properties": {
+        "io.modelcontextprotocol/primitive-annotations": {
+          "$ref": "#/$defs/PrimitiveAnnotationsEnvelope",
+          "description": "Optional composition with primitive-annotations: scheme values resolved for this call. Present only when the client negotiated primitive-annotations on this request, and limited to the schemes it declared."
+        }
+      },
       "additionalProperties": {
         "$ref": "#/$defs/JsonObject"
       }
