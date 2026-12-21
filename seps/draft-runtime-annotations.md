@@ -1,4 +1,4 @@
-# SEP-TBD: Runtime Annotations (provisional)
+# SEP-TBD: Runtime Annotations
 
 - **Status**: Draft
 - **Type**: Extensions Track
@@ -9,11 +9,11 @@
 
 ## Abstract
 
-This SEP proposes an official, optional MCP extension for resolving
-annotations before a tool call. A client submits the intended arguments
-through `tools/resolve` and receives call-specific core `ToolAnnotations`,
-plus resolved Primitive Annotations values for negotiated schemes where
-available. Runtime Annotations is a provisional name.
+This SEP proposes `io.modelcontextprotocol/runtime-annotations` as an
+official, optional MCP extension for resolving annotations before a tool
+call. A client submits the intended arguments through `tools/resolve` and
+receives call-specific core `ToolAnnotations`, plus resolved Primitive
+Annotations values for negotiated schemes where available.
 
 ## Motivation
 
@@ -29,8 +29,9 @@ specification, making it hard for implementers to converge.
 The [extension specification under review in PR #9](https://github.com/modelcontextprotocol/experimental-ext-tool-annotations/blob/sammorrowdrums-tool-resolution-extension/specification/draft/tool-resolution.mdx)
 is the intended normative wire specification, subject to the revisions in
 [PR #9](https://github.com/modelcontextprotocol/experimental-ext-tool-annotations/pull/9).
-The PR currently calls it Tool Resolution. The extension name and identifier
-are not settled.
+The extension identifier is `io.modelcontextprotocol/runtime-annotations`;
+PR #9 still uses the earlier Tool Resolution name and file path until it is
+renamed.
 
 In the proposed shape, `tools/resolve` is a negotiated, non-executing
 operation. It takes the selected tool and intended arguments and returns a
@@ -49,6 +50,10 @@ under [SEP-2133](https://github.com/modelcontextprotocol/modelcontextprotocol/bl
 
 The [incubation repository](https://github.com/modelcontextprotocol/experimental-ext-tool-annotations)
 adapts the pre-flight approach from [SEP-1862](https://github.com/modelcontextprotocol/modelcontextprotocol/pull/1862).
+[SEP-1913](https://github.com/modelcontextprotocol/modelcontextprotocol/pull/1913),
+now closed and
+[pointing to this repository](https://github.com/modelcontextprotocol/modelcontextprotocol/pull/1913#issuecomment-7915991285),
+proposed using tool resolution for pre-execution annotation refinement.
 An extension can test it without adding a method to core. Returning metadata
 instead of a replacement tool keeps discovery authoritative for the
 definition. The [scheme catalog](../schemes/index.md#primitive-annotation-schemes-definitions)
