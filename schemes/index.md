@@ -42,6 +42,18 @@ Host architectures such as CaMeL and the "Design Patterns for Securing LLM
 Agents" controls decide what to *do* with data rather than labelling it, so they
 are prior art in [`related-work.md`](../docs/related-work.md), not schemes.
 
+## Primitive annotation schemes (proposed)
+
+These schemes go on tool, resource, resource template and prompt
+*definitions* through the proposed
+[`primitive-annotations`](../specification/draft/primitive-annotations.mdx)
+extension, not on results. They are illustrative only.
+
+| Scheme | Identifier | Status | Source |
+| :--- | :--- | :--- | :--- |
+| [Undo and cost](./undo-cost/index.md) | `undo-cost.v1` | Illustrative | [PR #11](https://github.com/modelcontextprotocol/experimental-ext-tool-annotations/pull/11), by [@murthy-g](https://github.com/murthy-g) |
+| [Display group](./display-group/index.md) | `com.example.display-group.v1` | Illustrative | Example only |
+
 ## Writing a scheme
 
 A scheme document should state:
