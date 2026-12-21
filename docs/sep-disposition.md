@@ -63,7 +63,8 @@ preference:
   the discussion history's continuity; not preferred.
 
 **Moved into extensions:** `data-labels` (which superseded `trust-annotations`
-on 2026-12-18), `action-metadata`.
+on 2026-12-18) and `action-metadata` (superseded on 2026-12-21 by the
+`action.v1` and `data-flow.v1` `primitive-annotations` schemes).
 **Moved into `schemes/`:** the IFC/FIDES work (`ifc.fides.v1`), the data
 classification taxonomy (`data-class.v1`) and the `sensitive`/`untrusted` flags
 (`basic.v1`), as optional data-labelling **schemes** carried by `data-labels` —
@@ -74,7 +75,9 @@ session-level propagation rules. See [open-questions.md](./open-questions.md).
 ### SEP-2061 — Action Security Metadata
 
 **Disposition:** **closed 2026-06-13** in favour of the
-[`action-metadata`](../specification/draft/action-metadata.mdx) extension.
+[`action-metadata`](../specification/draft/action-metadata.mdx) extension, which
+was itself superseded on 2026-12-21 by the [`action.v1`](../schemes/action/index.md)
+and [`data-flow.v1`](../schemes/data-flow/index.md) schemes.
 SEP-2061 is by [@rreichel3](https://github.com/rreichel3), who is also an IG
 co-facilitator and SEP-1913 co-author, so this was a fold-in, not a collision.
 [@localden](https://github.com/localden) closed the PR (no active sponsor) after
@@ -103,7 +106,7 @@ with it if it lands, but do not block on it.
 | SEP | Title | Proposed disposition | Extension home |
 | :-- | :-- | :-- | :-- |
 | 1913 | Trust & Sensitivity Annotations | Umbrella thread; schema moves to extensions | `data-labels` (+ `schemes/`) |
-| 2061 | Action Security Metadata | **Closed 2026-06-13**; lives as extension | `action-metadata` |
+| 2061 | Action Security Metadata | **Closed 2026-06-13**; now schemes | `primitive-annotations` (`action.v1`, `data-flow.v1`) |
 | 1862 | Tool Resolution (pre-flight) | Stays core / Standards Track | — (composes, no dependency) |
 | 1984 | Comprehensive Tool Annotations | IG discussion item | — |
 | 2417 | Model Preferences for Tools | IG discussion item | — |

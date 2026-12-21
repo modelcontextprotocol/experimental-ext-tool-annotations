@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://modelcontextprotocol.io/schemas/experimental/schemes/data-flow.v1.schema.json",
+  "title": "data-flow.v1",
+  "type": "object",
+  "properties": {
+    "inputMetadata": {
+      "type": "object",
+      "properties": {
+        "destination": { "type": "string", "minLength": 1 },
+        "sensitivity": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": false
+    },
+    "returnMetadata": {
+      "type": "object",
+      "properties": {
+        "source": { "type": "string", "minLength": 1 },
+        "sensitivity": { "type": "string", "minLength": 1 }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

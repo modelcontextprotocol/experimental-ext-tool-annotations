@@ -64,7 +64,7 @@ scheme defaults to `unknown` instead. The mapping is approximate:
 | :--- | :--- | :--- |
 | `effectHint: "none"` | `readOnlyHint: true` | Same intent. |
 | `effectHint: "modifies"` | `readOnlyHint: false`, `destructiveHint: false` | MCP's "destructive" is narrower than "significant". |
-| `effectHint: "consequential"` | `readOnlyHint: false`; [Action Metadata](../../specification/draft/action-metadata.mdx) `outcome: "consequential"` or `"irreversible"` | MCP's `destructiveHint` covers only destructive updates, not every real-world effect. |
+| `effectHint: "consequential"` | `readOnlyHint: false`; [`action.v1`](../action/index.md) `outcome: "consequential"` or `"irreversible"` | MCP's `destructiveHint` covers only destructive updates, not every real-world effect. |
 | `effectHint: "unknown"` | Core hints omitted | MCP readers apply the cautious defaults. |
 | `outputTrustHint: "untrusted"` | No core equivalent | `openWorldHint` describes reach, not output trust. Per-result trust belongs in [`data-labels`](../../specification/draft/data-labels.mdx), for example [`basic.v1`](../basic/index.md) `untrusted`. |
 | `audienceHint: "developer"` | No core equivalent | Not the same as content `annotations.audience` (`user` / `assistant`). |

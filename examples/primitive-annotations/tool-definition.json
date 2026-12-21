@@ -20,15 +20,15 @@
   },
   "annotations": {
     "readOnlyHint": false,
-    "io.modelcontextprotocol/action-metadata": {
-      "outcome": "consequential"
-    }
+    "destructiveHint": false
   },
   "_meta": {
     "com.example/catalog-id": "travel-1",
     "io.modelcontextprotocol/primitive-annotations": {
       "schemes": {
-        "undo-cost.v1": {
+        "action.v1": {
+          "outcome": "consequential",
+          "requiresReview": false,
           "undo": {
             "tool": "cancel_booking",
             "windowSec": 86400,
@@ -42,7 +42,16 @@
             "max": 40
           }
         },
-        "com.example.display-group.v1": "Travel",
+        "data-flow.v1": {
+          "inputMetadata": {
+            "destination": "external",
+            "sensitivity": "personal"
+          },
+          "returnMetadata": {
+            "source": "first-party",
+            "sensitivity": "personal"
+          }
+        },
         "webmcp.tool-annotations.v1": {
           "effectHint": "consequential",
           "outputTrustHint": "trusted"

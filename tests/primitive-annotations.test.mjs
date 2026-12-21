@@ -70,9 +70,7 @@ test("scheme values are opaque to the envelope", () => {
 });
 
 test("negotiation selects shared schemes and supports no schemes", () => {
-  assert.deepEqual(schemesToEmit(server, clientOne), [
-    "com.example.display-group.v1",
-  ]);
+  assert.deepEqual(schemesToEmit(server, clientOne), ["action.v1"]);
   assert.deepEqual(schemesToEmit(server, clientNone), []);
   assert.deepEqual(schemesToEmit(server, {}), []);
 });
@@ -83,19 +81,16 @@ test("clients ignore unknown schemes without changing the definition", () => {
     ...tool._meta[EXTENSION_ID].schemes,
   });
   assert.deepEqual(readAnnotations(tool, declaredSchemes(clientOne)), {
-    "com.example.display-group.v1": "Travel",
+    "action.v1": tool._meta[EXTENSION_ID].schemes["action.v1"],
   });
   assert.deepEqual(readAnnotations(tool, declaredSchemes(clientNone)), {});
-  assert.deepEqual(
-    readAnnotations({ name: "unannotated" }, ["undo-cost.v1"]),
-    {},
-  );
+  assert.deepEqual(readAnnotations({ name: "unannotated" }, ["action.v1"]), {});
   assert.deepEqual(tool, before);
 });
 
 test("the envelope is not tool-specific", async () => {
   const prompt = await ex("prompt-definition.json");
-  assert.deepEqual(readAnnotations(prompt, declaredSchemes(clientOne)), {
+  assert.deepEqual(readAnnotations(prompt, declaredSchemes(server)), {
     "com.example.display-group.v1": "Travel",
   });
 });
@@ -114,5 +109,44 @@ test("webmcp.tool-annotations.v1 accepts only the enum shape", async () => {
     { readOnlyHint: true },
   ]) {
     assert.equal(webmcp(bad), false, JSON.stringify(bad));
+  }
+});
+
+const schemeValidator = async (name) =>
+  ajv.compile(await load(`../schemes/${name}/schema.json`));
+const toolScheme = (id) => tool._meta[EXTENSION_ID].schemes[id];
+
+test("action and data-flow live in _meta, not in core annotations", () => {
+  assert.deepEqual(Object.keys(tool.annotations).sort(), [
+    "destructiveHint",
+    "readOnlyHint",
+  ]);
+});
+
+test("action.v1 validates the example and rejects invalid values", async () => {
+  const action = await schemeValidator("action");
+  assert.equal(action(toolScheme("action.v1")), true);
+  assert.equal(action({}), true);
+  for (const bad of [
+    { outcome: "risky" },
+    { requiresReview: "yes" },
+    { outcome: "irreversible", undo: { tool: "restore" } },
+    { cost: { typical: 1 } },
+    { undo: { argumentsFrom: { id: "bookingId" } } },
+    { resultSize: { typicalChars: 100 } },
+  ]) {
+    assert.equal(action(bad), false, JSON.stringify(bad));
+  }
+});
+
+test("data-flow.v1 validates the example and rejects invalid values", async () => {
+  const dataFlow = await schemeValidator("data-flow");
+  assert.equal(dataFlow(toolScheme("data-flow.v1")), true);
+  for (const bad of [
+    { inputMetadata: { destination: "" } },
+    { returnMetadata: { destination: "external" } },
+    { outcome: "benign" },
+  ]) {
+    assert.equal(dataFlow(bad), false, JSON.stringify(bad));
   }
 });

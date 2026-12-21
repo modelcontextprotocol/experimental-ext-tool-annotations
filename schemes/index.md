@@ -61,8 +61,12 @@ as a scheme here instead of changing the spec.
 | Scheme | Identifier | Applies to | Status | Source |
 | :--- | :--- | :--- | :--- | :--- |
 | [WebMCP tool annotations](./webmcp-tool-annotations/index.md) | `webmcp.tool-annotations.v1` | Tools | Experimental mirror | Shared by [Dom Farolino](https://github.com/domfarolino); enum shape by [Jake Archibald](https://github.com/jakearchibald) in [webmachinelearning/webmcp#407](https://github.com/webmachinelearning/webmcp/pull/407#issuecomment-7520487436) |
-| [Undo and cost](./undo-cost/index.md) | `undo-cost.v1` | Tools | Illustrative | [PR #11](https://github.com/modelcontextprotocol/experimental-ext-tool-annotations/pull/11), by [@murthy-g](https://github.com/murthy-g) |
+| [Action](./action/index.md) | `action.v1` | Tools | Experimental | `outcome`, `requiresReview` from [SEP-2061](https://github.com/modelcontextprotocol/modelcontextprotocol/pull/2061) by [@rreichel3](https://github.com/rreichel3); `undo`, `cost` from [PR #11](https://github.com/modelcontextprotocol/experimental-ext-tool-annotations/pull/11) by [@murthy-g](https://github.com/murthy-g) |
+| [Data flow](./data-flow/index.md) | `data-flow.v1` | Tools | Experimental | `inputMetadata`, `returnMetadata` from [SEP-2061](https://github.com/modelcontextprotocol/modelcontextprotocol/pull/2061) by [@rreichel3](https://github.com/rreichel3) |
 | [Display group](./display-group/index.md) | `com.example.display-group.v1` | All four | Illustrative | Example only |
+
+The former illustrative `undo-cost.v1` scheme [moved](./undo-cost/index.md)
+into `action.v1`.
 
 ## Writing a scheme
 
