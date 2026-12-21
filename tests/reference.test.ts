@@ -5,8 +5,8 @@ import {
   INVALID_PARAMS,
   MISSING_REQUIRED_CLIENT_CAPABILITY,
   PRIMITIVE_ANNOTATIONS_EXTENSION_ID,
-  TOOL_RESOLUTION_EXTENSION_ID,
-  ToolResolutionError,
+  RUNTIME_ANNOTATIONS_EXTENSION_ID,
+  RuntimeAnnotationsError,
   ToolResolverRegistry,
   resolveAnnotationsOrStatic,
   type ResolveToolRequest,
@@ -32,7 +32,7 @@ const tool: Tool = {
     openWorldHint: false,
   },
   _meta: {
-    [TOOL_RESOLUTION_EXTENSION_ID]: { resolvable: true },
+    [RUNTIME_ANNOTATIONS_EXTENSION_ID]: { resolvable: true },
   },
 };
 
@@ -50,7 +50,7 @@ function request(
         "io.modelcontextprotocol/protocolVersion": "2026-07-28",
         "io.modelcontextprotocol/clientCapabilities": {
           extensions: {
-            [TOOL_RESOLUTION_EXTENSION_ID]: {},
+            [RUNTIME_ANNOTATIONS_EXTENSION_ID]: {},
           },
         },
       },
@@ -104,7 +104,7 @@ test("validates arguments before invoking a resolver", async () => {
   await assert.rejects(
     registry.resolve(request({ action: "append" })),
     (error: unknown) =>
-      error instanceof ToolResolutionError && error.code === INVALID_PARAMS,
+      error instanceof RuntimeAnnotationsError && error.code === INVALID_PARAMS,
   );
   assert.equal(called, false);
 });
@@ -130,12 +130,12 @@ test("requires capability support on the current request", async () => {
   } as unknown as ResolveToolRequest;
 
   await assert.rejects(registry.resolve(missing), (error: unknown) => {
-    assert.ok(error instanceof ToolResolutionError);
+    assert.ok(error instanceof RuntimeAnnotationsError);
     assert.equal(error.code, MISSING_REQUIRED_CLIENT_CAPABILITY);
     assert.deepEqual(error.data, {
       requiredCapabilities: {
         extensions: {
-          [TOOL_RESOLUTION_EXTENSION_ID]: {},
+          [RUNTIME_ANNOTATIONS_EXTENSION_ID]: {},
         },
       },
     });
@@ -155,14 +155,14 @@ test("rejects unsupported capability settings", async () => {
     string,
     unknown
   >;
-  extensions[TOOL_RESOLUTION_EXTENSION_ID] = {
+  extensions[RUNTIME_ANNOTATIONS_EXTENSION_ID] = {
     futureRequiredMode: true,
   };
 
   await assert.rejects(
     registry.resolve(unsupported),
     (error: unknown) =>
-      error instanceof ToolResolutionError &&
+      error instanceof RuntimeAnnotationsError &&
       error.code === MISSING_REQUIRED_CLIENT_CAPABILITY,
   );
 });
@@ -185,7 +185,7 @@ test("reports missing request metadata as a capability error", async () => {
   await assert.rejects(
     registry.resolve(missing),
     (error: unknown) =>
-      error instanceof ToolResolutionError &&
+      error instanceof RuntimeAnnotationsError &&
       error.code === MISSING_REQUIRED_CLIENT_CAPABILITY,
   );
 });
@@ -206,7 +206,7 @@ test("uses initialize-negotiated capabilities for a legacy request", async () =>
       }),
     },
     legacyClientExtensions: {
-      [TOOL_RESOLUTION_EXTENSION_ID]: {},
+      [RUNTIME_ANNOTATIONS_EXTENSION_ID]: {},
     },
   });
   const legacyRequest = request({ action: "read" });
@@ -407,7 +407,7 @@ test("rejects non-JSON extension metadata before serialization", async () => {
             openWorldHint: false,
           },
           _meta: {
-            [TOOL_RESOLUTION_EXTENSION_ID]: { estimate: 1n },
+            [RUNTIME_ANNOTATIONS_EXTENSION_ID]: { estimate: 1n },
           },
         }) as unknown as ResolveToolResult,
     },
@@ -425,7 +425,7 @@ test("falls back to expanded static annotations on resolution failure", async ()
     arguments: { action: "delete" },
     requestMeta: request({ action: "delete" }).params._meta!,
     resolve: async () => {
-      throw new ToolResolutionError(-32603, "temporarily unavailable");
+      throw new RuntimeAnnotationsError(-32603, "temporarily unavailable");
     },
   });
 
@@ -471,7 +471,7 @@ test("does not hide invalid arguments behind static fallback", async () => {
       arguments: { action: "append" },
       requestMeta: request({ action: "append" }).params._meta!,
       resolve: async () => {
-        throw new ToolResolutionError(INVALID_PARAMS, "invalid arguments");
+        throw new RuntimeAnnotationsError(INVALID_PARAMS, "invalid arguments");
       },
     }),
     /invalid arguments/,
@@ -489,7 +489,7 @@ test("surfaces transport-shaped invalid params errors", async () => {
       },
     }),
     (error: unknown) =>
-      error instanceof ToolResolutionError && error.code === INVALID_PARAMS,
+      error instanceof RuntimeAnnotationsError && error.code === INVALID_PARAMS,
   );
 });
 
@@ -533,7 +533,7 @@ const SCHEME = "webmcp.tool-annotations.v1";
 const annotatedTool: Tool = {
   ...tool,
   _meta: {
-    [TOOL_RESOLUTION_EXTENSION_ID]: { resolvable: true },
+    [RUNTIME_ANNOTATIONS_EXTENSION_ID]: { resolvable: true },
     [PA]: {
       schemes: {
         [SCHEME]: { effectHint: "consequential" },
@@ -552,7 +552,7 @@ function requestWithSchemes(
     ...base.params._meta,
     "io.modelcontextprotocol/clientCapabilities": {
       extensions: {
-        [TOOL_RESOLUTION_EXTENSION_ID]: {},
+        [RUNTIME_ANNOTATIONS_EXTENSION_ID]: {},
         [PA]: { schemes },
       },
     },
@@ -657,7 +657,7 @@ test("client falls back to declared static schemes on resolution failure", async
     requestMeta: requestWithSchemes({ action: "delete" }, [SCHEME]).params
       ._meta!,
     resolve: async () => {
-      throw new ToolResolutionError(-32603, "temporarily unavailable");
+      throw new RuntimeAnnotationsError(-32603, "temporarily unavailable");
     },
   });
 

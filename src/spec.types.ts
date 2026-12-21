@@ -1,5 +1,5 @@
 /**
- * Wire types for the io.modelcontextprotocol/tool-resolution extension.
+ * Wire types for the io.modelcontextprotocol/runtime-annotations extension.
  *
  * This file is the source of truth for generated JSON Schema and type docs.
  */
@@ -61,26 +61,26 @@ export interface Tool {
   };
 }
 
-/** Per-tool opt-in stored at Tool._meta["io.modelcontextprotocol/tool-resolution"]. */
-export interface ToolResolutionToolMetadata {
+/** Per-tool opt-in stored at Tool._meta["io.modelcontextprotocol/runtime-annotations"]. */
+export interface RuntimeAnnotationsToolMetadata {
   resolvable: true;
 }
 
 /** A tool from tools/list that opts in to argument-specific resolution. */
 export interface ResolvableTool extends Tool {
   _meta: {
-    "io.modelcontextprotocol/tool-resolution": ToolResolutionToolMetadata;
+    "io.modelcontextprotocol/runtime-annotations": RuntimeAnnotationsToolMetadata;
     [key: string]: unknown;
   };
 }
 
 /** The extension currently defines no capability settings. */
-export type ToolResolutionCapability = Record<string, never>;
+export type RuntimeAnnotationsCapability = Record<string, never>;
 
 /**
  * Settings object of the separate io.modelcontextprotocol/primitive-annotations
- * extension. Typed here only because tool-resolution can optionally compose
- * with it; tool-resolution does not require it.
+ * extension. Typed here only because runtime-annotations can optionally compose
+ * with it; runtime-annotations does not require it.
  */
 export type PrimitiveAnnotationsCapability = {
   /** Scheme IDs the peer emits (server) or reads (client). */
@@ -98,22 +98,22 @@ export type PrimitiveAnnotationsEnvelope = {
   };
 };
 
-export interface ToolResolutionExtensions {
-  "io.modelcontextprotocol/tool-resolution": ToolResolutionCapability;
+export interface RuntimeAnnotationsExtensions {
+  "io.modelcontextprotocol/runtime-annotations": RuntimeAnnotationsCapability;
   /** Optional: present only when the client also negotiates primitive-annotations. */
   "io.modelcontextprotocol/primitive-annotations"?: PrimitiveAnnotationsCapability;
   [key: string]: JsonObject;
 }
 
-export interface ToolResolutionClientCapabilities {
-  extensions: ToolResolutionExtensions;
+export interface RuntimeAnnotationsClientCapabilities {
+  extensions: RuntimeAnnotationsExtensions;
   [key: string]: JsonValue;
 }
 
-export interface ToolResolutionRequestMeta {
+export interface RuntimeAnnotationsRequestMeta {
   progressToken?: string | number;
   "io.modelcontextprotocol/protocolVersion"?: string;
-  "io.modelcontextprotocol/clientCapabilities"?: ToolResolutionClientCapabilities;
+  "io.modelcontextprotocol/clientCapabilities"?: RuntimeAnnotationsClientCapabilities;
   [key: string]: unknown;
 }
 
@@ -127,7 +127,7 @@ export interface ResolveToolRequestParams {
    * Omitted only when using a legacy session whose capabilities were negotiated
    * through initialize.
    */
-  _meta?: ToolResolutionRequestMeta;
+  _meta?: RuntimeAnnotationsRequestMeta;
 }
 
 /** Extension-defined tools/resolve request. */
@@ -155,10 +155,10 @@ export interface ResolveToolResult {
    */
   annotations: ResolvedToolAnnotations;
   /** Core result metadata plus metadata owned by negotiated extensions. */
-  _meta?: ToolResolutionResultMeta;
+  _meta?: RuntimeAnnotationsResultMeta;
 }
 
-export interface ToolResolutionResultMeta {
+export interface RuntimeAnnotationsResultMeta {
   /**
    * Optional composition with primitive-annotations: scheme values resolved for
    * this call. Present only when the client negotiated primitive-annotations on
@@ -174,7 +174,7 @@ export interface ResolveToolResultResponse {
   result: ResolveToolResult;
 }
 
-export interface ToolResolutionServerCapabilities {
-  extensions: ToolResolutionExtensions;
+export interface RuntimeAnnotationsServerCapabilities {
+  extensions: RuntimeAnnotationsExtensions;
   [key: string]: JsonValue;
 }

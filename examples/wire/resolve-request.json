@@ -12,7 +12,7 @@
       "io.modelcontextprotocol/protocolVersion": "2026-07-28",
       "io.modelcontextprotocol/clientCapabilities": {
         "extensions": {
-          "io.modelcontextprotocol/tool-resolution": {}
+          "io.modelcontextprotocol/runtime-annotations": {}
         }
       }
     }

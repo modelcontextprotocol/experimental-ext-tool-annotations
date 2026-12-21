@@ -33,7 +33,7 @@
     }
   },
   "_meta": {
-    "io.modelcontextprotocol/tool-resolution": {
+    "io.modelcontextprotocol/runtime-annotations": {
       "resolvable": true
     },
     "io.modelcontextprotocol/primitive-annotations": {

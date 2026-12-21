@@ -13,13 +13,13 @@ import type {
   ResolvedToolAnnotations,
   Tool,
   ToolAnnotations,
-  ToolResolutionRequestMeta,
+  RuntimeAnnotationsRequestMeta,
 } from "./spec.types.js";
 
-export const TOOL_RESOLUTION_EXTENSION_ID =
-  "io.modelcontextprotocol/tool-resolution" as const;
-export const TOOL_RESOLUTION_METHOD = "tools/resolve" as const;
-/** Optional composition partner; tool-resolution does not depend on it. */
+export const RUNTIME_ANNOTATIONS_EXTENSION_ID =
+  "io.modelcontextprotocol/runtime-annotations" as const;
+export const TOOLS_RESOLVE_METHOD = "tools/resolve" as const;
+/** Optional composition partner; runtime-annotations does not depend on it. */
 export const PRIMITIVE_ANNOTATIONS_EXTENSION_ID =
   "io.modelcontextprotocol/primitive-annotations" as const;
 export const INVALID_PARAMS = -32602;
@@ -43,14 +43,14 @@ const RESOLVED_ANNOTATION_KEYS = new Set([
 ]);
 let nextResolveRequestId = 0;
 
-export class ToolResolutionError extends Error {
+export class RuntimeAnnotationsError extends Error {
   constructor(
     public readonly code: number,
     message: string,
     public readonly data?: unknown,
   ) {
     super(message);
-    this.name = "ToolResolutionError";
+    this.name = "RuntimeAnnotationsError";
   }
 }
 
@@ -121,8 +121,8 @@ export class ToolResolverRegistry {
   }
 
   async resolve(request: ResolveToolRequest): Promise<ResolveToolResult> {
-    if (request.method !== TOOL_RESOLUTION_METHOD) {
-      throw new ToolResolutionError(
+    if (request.method !== TOOLS_RESOLVE_METHOD) {
+      throw new RuntimeAnnotationsError(
         METHOD_NOT_FOUND,
         `Unsupported method: ${request.method}`,
       );
@@ -134,7 +134,7 @@ export class ToolResolverRegistry {
       }
     ).params;
     if (!params || typeof params !== "object") {
-      throw new ToolResolutionError(INVALID_PARAMS, "params are required");
+      throw new RuntimeAnnotationsError(INVALID_PARAMS, "params are required");
     }
     const negotiatedExtensions = assertClientCapability(
       params._meta,
@@ -148,17 +148,20 @@ export class ToolResolverRegistry {
       arguments_ === null ||
       Array.isArray(arguments_)
     ) {
-      throw new ToolResolutionError(
+      throw new RuntimeAnnotationsError(
         INVALID_PARAMS,
         "name and object arguments are required",
       );
     }
     const tool = this.#tools.get(name);
     if (!tool) {
-      throw new ToolResolutionError(INVALID_PARAMS, `Unknown tool: ${name}`);
+      throw new RuntimeAnnotationsError(
+        INVALID_PARAMS,
+        `Unknown tool: ${name}`,
+      );
     }
     if (!isResolvableTool(tool)) {
-      throw new ToolResolutionError(
+      throw new RuntimeAnnotationsError(
         INVALID_PARAMS,
         `Tool is not resolvable: ${name}`,
       );
@@ -166,7 +169,7 @@ export class ToolResolverRegistry {
 
     const resolver = this.#resolvers[name];
     if (!resolver) {
-      throw new ToolResolutionError(
+      throw new RuntimeAnnotationsError(
         INTERNAL_ERROR,
         `No resolver registered for tool: ${name}`,
       );
@@ -174,7 +177,7 @@ export class ToolResolverRegistry {
 
     const validate = this.#validatorFor(tool);
     if (!validate(arguments_)) {
-      throw new ToolResolutionError(
+      throw new RuntimeAnnotationsError(
         INVALID_PARAMS,
         `Arguments do not match the input schema for ${name}`,
         formatValidationErrors(validate.errors),
@@ -190,10 +193,10 @@ export class ToolResolverRegistry {
           ) ?? [],
       });
     } catch (error) {
-      if (error instanceof ToolResolutionError) {
+      if (error instanceof RuntimeAnnotationsError) {
         throw error;
       }
-      throw new ToolResolutionError(
+      throw new RuntimeAnnotationsError(
         INTERNAL_ERROR,
         `Failed to resolve tool: ${name}`,
         error instanceof Error ? error.message : String(error),
@@ -202,7 +205,7 @@ export class ToolResolverRegistry {
 
     const resolved = normalizeResolveToolResult(result);
     if (resolved.name !== name) {
-      throw new ToolResolutionError(
+      throw new RuntimeAnnotationsError(
         INTERNAL_ERROR,
         `Resolver returned metadata for ${resolved.name}, expected ${name}`,
       );
@@ -225,7 +228,7 @@ export class ToolResolverRegistry {
         ? this.#ajvDraft07.compile(tool.inputSchema)
         : this.#ajv2020.compile(tool.inputSchema);
     } catch (error) {
-      throw new ToolResolutionError(
+      throw new RuntimeAnnotationsError(
         INTERNAL_ERROR,
         `Could not compile input schema for ${tool.name}`,
         error instanceof Error ? error.message : String(error),
@@ -237,7 +240,7 @@ export class ToolResolverRegistry {
 }
 
 export function isResolvableTool(tool: Tool): boolean {
-  const metadata = tool._meta?.[TOOL_RESOLUTION_EXTENSION_ID];
+  const metadata = tool._meta?.[RUNTIME_ANNOTATIONS_EXTENSION_ID];
   return (
     typeof metadata === "object" &&
     metadata !== null &&
@@ -270,7 +273,7 @@ export function expandStaticAnnotations(
 export async function resolveAnnotationsOrStatic(options: {
   tool: Tool;
   arguments: JsonObject;
-  requestMeta: ToolResolutionRequestMeta;
+  requestMeta: RuntimeAnnotationsRequestMeta;
   resolve: ResolveRequest;
 }): Promise<ResolutionSelection> {
   const declaredSchemes = declaredPrimitiveAnnotationSchemes(
@@ -298,8 +301,8 @@ export async function resolveAnnotationsOrStatic(options: {
   try {
     const result = await options.resolve({
       jsonrpc: "2.0",
-      id: `tool-resolution-${++nextResolveRequestId}`,
-      method: TOOL_RESOLUTION_METHOD,
+      id: `runtime-annotations-${++nextResolveRequestId}`,
+      method: TOOLS_RESOLVE_METHOD,
       params: {
         name: options.tool.name,
         arguments: options.arguments,
@@ -340,10 +343,10 @@ export async function resolveAnnotationsOrStatic(options: {
     return selection;
   } catch (error) {
     if (getErrorCode(error) === INVALID_PARAMS) {
-      if (error instanceof ToolResolutionError) {
+      if (error instanceof RuntimeAnnotationsError) {
         throw error;
       }
-      throw new ToolResolutionError(
+      throw new RuntimeAnnotationsError(
         INVALID_PARAMS,
         getErrorMessage(error, "invalid tool arguments"),
         isObject(error) ? error.data : undefined,
@@ -354,7 +357,7 @@ export async function resolveAnnotationsOrStatic(options: {
 }
 
 function assertClientCapability(
-  meta: ToolResolutionRequestMeta | undefined,
+  meta: RuntimeAnnotationsRequestMeta | undefined,
   legacyClientExtensions: Readonly<Record<string, unknown>> | undefined,
 ): Record<string, unknown> {
   const hasPerRequestCapabilities =
@@ -367,16 +370,16 @@ function assertClientCapability(
     ? perRequestExtensions
     : legacyClientExtensions;
   const extension = isObject(extensions)
-    ? extensions[TOOL_RESOLUTION_EXTENSION_ID]
+    ? extensions[RUNTIME_ANNOTATIONS_EXTENSION_ID]
     : undefined;
   if (!isObject(extension) || Object.keys(extension).length > 0) {
-    throw new ToolResolutionError(
+    throw new RuntimeAnnotationsError(
       MISSING_REQUIRED_CLIENT_CAPABILITY,
-      `Missing or unsupported client capability: ${TOOL_RESOLUTION_EXTENSION_ID}`,
+      `Missing or unsupported client capability: ${RUNTIME_ANNOTATIONS_EXTENSION_ID}`,
       {
         requiredCapabilities: {
           extensions: {
-            [TOOL_RESOLUTION_EXTENSION_ID]: {},
+            [RUNTIME_ANNOTATIONS_EXTENSION_ID]: {},
           },
         },
       },
@@ -389,27 +392,27 @@ function normalizeResolveToolResult(
   result: ResolveToolResult,
 ): ResolveToolResult {
   if (!isObject(result)) {
-    throw new ToolResolutionError(
+    throw new RuntimeAnnotationsError(
       INTERNAL_ERROR,
       "Resolved result must be an object",
     );
   }
   for (const key of Object.keys(result)) {
     if (!RESOLVE_RESULT_KEYS.has(key)) {
-      throw new ToolResolutionError(
+      throw new RuntimeAnnotationsError(
         INTERNAL_ERROR,
         `Resolved result contains forbidden field: ${key}`,
       );
     }
   }
   if (result.resultType !== "complete") {
-    throw new ToolResolutionError(
+    throw new RuntimeAnnotationsError(
       INTERNAL_ERROR,
       'Resolved resultType must be "complete"',
     );
   }
   if (typeof result.name !== "string") {
-    throw new ToolResolutionError(
+    throw new RuntimeAnnotationsError(
       INTERNAL_ERROR,
       "Resolved result name must be a string",
     );
@@ -422,7 +425,7 @@ function normalizeResolveToolResult(
   };
   if (result._meta !== undefined) {
     if (!isObject(result._meta)) {
-      throw new ToolResolutionError(
+      throw new RuntimeAnnotationsError(
         INTERNAL_ERROR,
         "Resolved result _meta must be an object",
       );
@@ -436,14 +439,14 @@ function normalizeResolvedAnnotations(
   annotations: ResolvedToolAnnotations,
 ): ResolvedToolAnnotations {
   if (!isObject(annotations)) {
-    throw new ToolResolutionError(
+    throw new RuntimeAnnotationsError(
       INTERNAL_ERROR,
       "Resolved annotations must be an object",
     );
   }
   for (const key of Object.keys(annotations)) {
     if (!RESOLVED_ANNOTATION_KEYS.has(key)) {
-      throw new ToolResolutionError(
+      throw new RuntimeAnnotationsError(
         INTERNAL_ERROR,
         `Resolved annotations contain forbidden field: ${key}`,
       );
@@ -456,7 +459,7 @@ function normalizeResolvedAnnotations(
     "openWorldHint",
   ] as const) {
     if (typeof annotations[key] !== "boolean") {
-      throw new ToolResolutionError(
+      throw new RuntimeAnnotationsError(
         INTERNAL_ERROR,
         `Resolved annotation ${key} must be a boolean`,
       );
@@ -500,7 +503,7 @@ function assertConservativeBound(
   }
 
   if (violations.length > 0) {
-    throw new ToolResolutionError(
+    throw new RuntimeAnnotationsError(
       INTERNAL_ERROR,
       `Resolved annotations exceed the conservative tools/list declaration: ${violations.join(", ")}`,
     );
@@ -532,13 +535,13 @@ function assertMetadataWasNegotiated(
       continue;
     }
     if (!Object.hasOwn(negotiatedExtensions, extensionId)) {
-      throw new ToolResolutionError(
+      throw new RuntimeAnnotationsError(
         INTERNAL_ERROR,
         `Resolver returned metadata for an unnegotiated extension: ${extensionId}`,
       );
     }
     if (!isJsonObject(value)) {
-      throw new ToolResolutionError(
+      throw new RuntimeAnnotationsError(
         INTERNAL_ERROR,
         `Resolved metadata for ${extensionId} must be an object`,
       );
@@ -548,7 +551,7 @@ function assertMetadataWasNegotiated(
       const schemes = readEnvelopeSchemes(value);
       for (const schemeId of Object.keys(schemes)) {
         if (!declared?.includes(schemeId)) {
-          throw new ToolResolutionError(
+          throw new RuntimeAnnotationsError(
             INTERNAL_ERROR,
             `Resolver returned primitive-annotations scheme the client did not declare: ${schemeId}`,
           );
@@ -560,7 +563,7 @@ function assertMetadataWasNegotiated(
 
 function filterNegotiatedMetadata(
   metadata: ResolveToolResult["_meta"],
-  requestMeta: ToolResolutionRequestMeta,
+  requestMeta: RuntimeAnnotationsRequestMeta,
 ): ResolveToolResult["_meta"] {
   if (metadata === undefined) {
     return undefined;
@@ -585,7 +588,7 @@ function filterNegotiatedMetadata(
       continue;
     }
     if (!isJsonObject(value)) {
-      throw new ToolResolutionError(
+      throw new RuntimeAnnotationsError(
         INTERNAL_ERROR,
         `Resolved metadata for ${extensionId} must be an object`,
       );
@@ -606,7 +609,7 @@ function filterNegotiatedMetadata(
 }
 
 function declaredPrimitiveAnnotationSchemes(
-  requestMeta: ToolResolutionRequestMeta,
+  requestMeta: RuntimeAnnotationsRequestMeta,
 ): string[] | undefined {
   const capabilities = requestMeta[CLIENT_CAPABILITIES_META_KEY] as unknown;
   const extensions = isObject(capabilities)
@@ -629,7 +632,7 @@ function schemesFromCapability(capability: unknown): string[] | undefined {
 function readEnvelopeSchemes(value: JsonObject): Record<string, JsonValue> {
   const schemes = value.schemes;
   if (!isObject(schemes) || Object.keys(value).length !== 1) {
-    throw new ToolResolutionError(
+    throw new RuntimeAnnotationsError(
       INTERNAL_ERROR,
       `Resolved ${PRIMITIVE_ANNOTATIONS_EXTENSION_ID} must contain only a schemes object`,
     );
@@ -672,7 +675,7 @@ function assertServerInfo(value: unknown): asserts value is JsonObject {
     !isOptionalUri(value.websiteUrl) ||
     !isValidIcons(value.icons)
   ) {
-    throw new ToolResolutionError(
+    throw new RuntimeAnnotationsError(
       INTERNAL_ERROR,
       `Resolved ${SERVER_INFO_META_KEY} must contain string name and version`,
     );

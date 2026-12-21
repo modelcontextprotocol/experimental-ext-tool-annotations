@@ -194,7 +194,7 @@ is now a scheme-level recommendation, not an extension requirement.
 
 **Decision.** Supersedes the 2026-06-10 "Pre-flight (SEP-1862) stays core"
 entry. Pre-flight is now incubated here as the experimental
-[`io.modelcontextprotocol/tool-resolution`](../specification/draft/tool-resolution.mdx)
+[`io.modelcontextprotocol/runtime-annotations`](../specification/draft/runtime-annotations.mdx)
 extension, whose single job is to surface **runtime annotations**: annotations
 resolved for one specific tool call. It adds an extension-defined
 `tools/resolve` method, negotiated through `ClientCapabilities.extensions` and
@@ -204,7 +204,7 @@ this baseline needs no other extension. If the client has also negotiated
 [`primitive-annotations`](../specification/draft/primitive-annotations.mdx),
 the result MAY also carry that extension's envelope with resolved schemes,
 limited to schemes the client declared it reads. This is an optional
-composition: `tool-resolution` does not depend on `primitive-annotations`. The
+composition: `runtime-annotations` does not depend on `primitive-annotations`. The
 result never returns a replacement `Tool`, and static definition annotations
 remain the conservative fallback.
 
@@ -217,3 +217,8 @@ scheme be resolved per call without a new envelope. A metadata-only result
 answers the SEP-1862 review concern that a returned `Tool` could change
 `inputSchema` after arguments were chosen. Graduation to core is still possible
 through a later SEP once implementations validate the design.
+
+The extension was drafted in #9 as `io.modelcontextprotocol/tool-resolution`
+and renamed to `runtime-annotations` before merging, because the name should
+describe what it surfaces rather than the mechanism. The `tools/resolve`
+method keeps its SEP-1862 name.

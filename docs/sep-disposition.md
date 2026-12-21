@@ -85,7 +85,7 @@ semantics forward, with SEP-2061 preserved as the origin and credit.
 
 **Current (2026-12-21):** **incubated as an experimental extension.** Pre-flight
 is adapted into
-[`io.modelcontextprotocol/tool-resolution`](../specification/draft/tool-resolution.mdx),
+[`io.modelcontextprotocol/runtime-annotations`](../specification/draft/runtime-annotations.mdx),
 a runtime-annotations extension that adds the `tools/resolve` method. It
 returns core `ToolAnnotations` resolved for one call and, only when the client
 has also negotiated `primitive-annotations`, MAY return resolved schemes the
@@ -114,7 +114,7 @@ define methods, so pre-flight can be tested as an extension first.
 | :-- | :-- | :-- | :-- |
 | 1913 | Trust & Sensitivity Annotations | Umbrella thread; schema moves to extensions | `data-labels` (+ `schemes/`) |
 | 2061 | Action Security Metadata | **Closed 2026-06-13**; lives as extension | `action-metadata` |
-| 1862 | Tool Resolution (pre-flight) | Incubated as an extension (2026-12-21; previously "stays core") | `tool-resolution` |
+| 1862 | Tool Resolution (pre-flight) | Incubated as an extension (2026-12-21; previously "stays core") | `runtime-annotations` |
 | 1984 | Comprehensive Tool Annotations | IG discussion item | — |
 | 2417 | Model Preferences for Tools | IG discussion item | — |
 | 2787 | Tool Call Attestation | Candidate `evidenceRef` scheme | (future) |

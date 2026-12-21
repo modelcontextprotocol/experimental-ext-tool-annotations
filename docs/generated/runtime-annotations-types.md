@@ -1,10 +1,11 @@
-# Generated Tool Resolution Types
+# Generated Runtime Annotations Types
 
 > Generated from `src/spec.types.ts` by `npm run generate`. Do not edit.
 
-## ToolResolutionToolMetadata
+## RuntimeAnnotationsToolMetadata
 
-Per-tool opt-in stored at Tool._meta["io.modelcontextprotocol/tool-resolution"].
+Per-tool opt-in stored at
+Tool._meta["io.modelcontextprotocol/runtime-annotations"].
 
 | Field        | Required | Type      | Description |
 | :----------- | :------- | :-------- | :---------- |
@@ -23,11 +24,11 @@ Core ToolAnnotations fields whose behavior may be resolved per invocation.
 
 ## ResolveToolRequestParams
 
-| Field       | Required | Type                        | Description                                                                                                                                                          |
-| :---------- | :------- | :-------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `name`      | yes      | `string`                    | Tool name exactly as returned by tools/list.                                                                                                                         |
-| `arguments` | yes      | `JsonObject`                | Complete arguments intended for the subsequent tools/call request.                                                                                                   |
-| `_meta`     | no       | `ToolResolutionRequestMeta` | Modern MCP per-request protocol and capability negotiation metadata. Omitted only when using a legacy session whose capabilities were negotiated through initialize. |
+| Field       | Required | Type                            | Description                                                                                                                                                          |
+| :---------- | :------- | :------------------------------ | :------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `name`      | yes      | `string`                        | Tool name exactly as returned by tools/list.                                                                                                                         |
+| `arguments` | yes      | `JsonObject`                    | Complete arguments intended for the subsequent tools/call request.                                                                                                   |
+| `_meta`     | no       | `RuntimeAnnotationsRequestMeta` | Modern MCP per-request protocol and capability negotiation metadata. Omitted only when using a legacy session whose capabilities were negotiated through initialize. |
 
 ## ResolveToolRequest
 
@@ -47,14 +48,14 @@ Runtime annotations for one specific call.
 Tool identity and schemas remain authoritative from tools/list and therefore
 cannot appear here.
 
-| Field         | Required | Type                       | Description                                                                                                    |
-| :------------ | :------- | :------------------------- | :------------------------------------------------------------------------------------------------------------- |
-| `resultType`  | yes      | `string`                   | Core result discriminator required by the current MCP protocol.                                                |
-| `name`        | yes      | `string`                   | Tool name, used only to correlate the result with the request.                                                 |
-| `annotations` | yes      | `ResolvedToolAnnotations`  | Core ToolAnnotations behavior hints resolved for this call. This is the baseline and needs no other extension. |
-| `_meta`       | no       | `ToolResolutionResultMeta` | Core result metadata plus metadata owned by negotiated extensions.                                             |
+| Field         | Required | Type                           | Description                                                                                                    |
+| :------------ | :------- | :----------------------------- | :------------------------------------------------------------------------------------------------------------- |
+| `resultType`  | yes      | `string`                       | Core result discriminator required by the current MCP protocol.                                                |
+| `name`        | yes      | `string`                       | Tool name, used only to correlate the result with the request.                                                 |
+| `annotations` | yes      | `ResolvedToolAnnotations`      | Core ToolAnnotations behavior hints resolved for this call. This is the baseline and needs no other extension. |
+| `_meta`       | no       | `RuntimeAnnotationsResultMeta` | Core result metadata plus metadata owned by negotiated extensions.                                             |
 
-## ToolResolutionResultMeta
+## RuntimeAnnotationsResultMeta
 
 | Field                                           | Required | Type                           | Description                                                                                                                                                                                                   |
 | :---------------------------------------------- | :------- | :----------------------------- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |

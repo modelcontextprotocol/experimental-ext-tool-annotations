@@ -5,8 +5,8 @@ import { fileURLToPath } from "node:url";
 import { createGenerator, type Schema } from "ts-json-schema-generator";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
-const schemaPath = resolve(root, "schema/tool-resolution.schema.json");
-const docsPath = resolve(root, "docs/generated/tool-resolution-types.md");
+const schemaPath = resolve(root, "schema/runtime-annotations.schema.json");
+const docsPath = resolve(root, "docs/generated/runtime-annotations-types.md");
 
 const generator = createGenerator({
   path: resolve(root, "src/spec.types.ts"),
@@ -24,9 +24,10 @@ const generated = generator.createSchema("*") as Schema & {
 const schema = convertTo202012(generated);
 
 schema.$id =
-  "https://modelcontextprotocol.io/extensions/tool-resolution/schema.json";
-schema.title = "MCP Tool Resolution Extension";
-schema.description = "Wire types for io.modelcontextprotocol/tool-resolution.";
+  "https://modelcontextprotocol.io/extensions/runtime-annotations/schema.json";
+schema.title = "MCP Runtime Annotations Extension";
+schema.description =
+  "Wire types for io.modelcontextprotocol/runtime-annotations.";
 
 mkdirSync(dirname(schemaPath), { recursive: true });
 writeFileSync(schemaPath, `${JSON.stringify(schema, null, 2)}\n`);
@@ -54,12 +55,12 @@ function convertTo202012(
 function renderDocs(schema: { $defs?: Record<string, unknown> }): string {
   const definitions = schema.$defs ?? {};
   const names = [
-    "ToolResolutionToolMetadata",
+    "RuntimeAnnotationsToolMetadata",
     "ResolvedToolAnnotations",
     "ResolveToolRequestParams",
     "ResolveToolRequest",
     "ResolveToolResult",
-    "ToolResolutionResultMeta",
+    "RuntimeAnnotationsResultMeta",
     "PrimitiveAnnotationsEnvelope",
     "ResolveToolResultResponse",
   ];
@@ -101,7 +102,7 @@ function renderDocs(schema: { $defs?: Record<string, unknown> }): string {
   });
 
   return [
-    "# Generated Tool Resolution Types",
+    "# Generated Runtime Annotations Types",
     "",
     "> Generated from `src/spec.types.ts` by `npm run generate`. Do not edit.",
     "",

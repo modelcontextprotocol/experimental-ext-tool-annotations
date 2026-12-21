@@ -5,7 +5,7 @@ import test from "node:test";
 import { Ajv2020 } from "ajv/dist/2020.js";
 
 const schemaUrl = new URL(
-  "../schema/tool-resolution.schema.json",
+  "../schema/runtime-annotations.schema.json",
   import.meta.url,
 );
 const examples = [

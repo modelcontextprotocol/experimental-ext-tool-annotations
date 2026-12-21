@@ -20,7 +20,7 @@ wants and will use each extension.
 Bring the pre-flight request proposal,
 [SEP-1862: Tool Resolution](https://github.com/modelcontextprotocol/modelcontextprotocol/pull/1862),
 into the extension framework and validate it with implementations. The
-[`io.modelcontextprotocol/tool-resolution`](../specification/draft/tool-resolution.mdx)
+[`io.modelcontextprotocol/runtime-annotations`](../specification/draft/runtime-annotations.mdx)
 draft preserves the pre-flight use case while using negotiated extension
 capabilities and per-tool `_meta`.
 

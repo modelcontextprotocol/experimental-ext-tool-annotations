@@ -1,6 +1,6 @@
 import {
   PRIMITIVE_ANNOTATIONS_EXTENSION_ID,
-  TOOL_RESOLUTION_EXTENSION_ID,
+  RUNTIME_ANNOTATIONS_EXTENSION_ID,
   ToolResolverRegistry,
   type ResolveToolRequest,
   type ResolveToolResult,
@@ -29,7 +29,7 @@ const manageFiles: Tool = {
     openWorldHint: false,
   },
   _meta: {
-    [TOOL_RESOLUTION_EXTENSION_ID]: { resolvable: true },
+    [RUNTIME_ANNOTATIONS_EXTENSION_ID]: { resolvable: true },
     // Optional: static primitive-annotations scheme, the conservative default.
     [PRIMITIVE_ANNOTATIONS_EXTENSION_ID]: {
       schemes: {
@@ -89,7 +89,7 @@ function request(primitiveSchemes?: string[]): ResolveToolRequest {
         "io.modelcontextprotocol/protocolVersion": "2026-07-28",
         "io.modelcontextprotocol/clientCapabilities": {
           extensions: {
-            [TOOL_RESOLUTION_EXTENSION_ID]: {},
+            [RUNTIME_ANNOTATIONS_EXTENSION_ID]: {},
             ...(primitiveSchemes
               ? {
                   [PRIMITIVE_ANNOTATIONS_EXTENSION_ID]: {

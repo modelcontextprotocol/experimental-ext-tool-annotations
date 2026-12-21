@@ -1,10 +1,10 @@
 ---
-title: Tool Resolution
+title: Runtime Annotations
 ---
 
 <Info>**Protocol Revision**: draft</Info>
 
-**Extension identifier:** `io.modelcontextprotocol/tool-resolution`
+**Extension identifier:** `io.modelcontextprotocol/runtime-annotations`
 
 > ⚠️ **Experimental draft.** This is an incubation draft of the
 > [Tool Annotations Interest Group](https://modelcontextprotocol.io/community/tool-annotations/charter).
@@ -44,7 +44,7 @@ using the static `tools/list` definition.
 | You want to annotate…                                                      | Use                                                                                               |
 | :------------------------------------------------------------------------- | :------------------------------------------------------------------------------------------------ |
 | What a tool, resource or prompt _is_ or _does_, for every call             | Core `ToolAnnotations`, or [Primitive Annotations](./primitive-annotations.mdx) on the definition |
-| What one specific tool call _will do_, given its arguments, before it runs | Tool Resolution (this extension)                                                                  |
+| What one specific tool call _will do_, given its arguments, before it runs | Runtime Annotations (this extension)                                                              |
 | What a request _returned_                                                  | [Data Labels](./data-labels.mdx)                                                                  |
 
 ## Motivation
@@ -97,8 +97,8 @@ capability described below.
 
 ### Current draft protocol
 
-The client MUST advertise support on every request for which it expects Tool
-Resolution behavior:
+The client MUST advertise support on every request for which it expects Runtime
+Annotations behavior:
 
 ```json
 {
@@ -106,7 +106,7 @@ Resolution behavior:
     "io.modelcontextprotocol/protocolVersion": "2026-07-28",
     "io.modelcontextprotocol/clientCapabilities": {
       "extensions": {
-        "io.modelcontextprotocol/tool-resolution": {}
+        "io.modelcontextprotocol/runtime-annotations": {}
       }
     }
   }
@@ -124,7 +124,7 @@ A supporting server advertises:
   "capabilities": {
     "tools": {},
     "extensions": {
-      "io.modelcontextprotocol/tool-resolution": {}
+      "io.modelcontextprotocol/runtime-annotations": {}
     }
   }
 }
@@ -171,7 +171,7 @@ A server marks only tools whose metadata can vary by arguments:
     "openWorldHint": false
   },
   "_meta": {
-    "io.modelcontextprotocol/tool-resolution": {
+    "io.modelcontextprotocol/runtime-annotations": {
       "resolvable": true
     }
   }
@@ -179,8 +179,8 @@ A server marks only tools whose metadata can vary by arguments:
 ```
 
 The marker is carried at
-`Tool._meta["io.modelcontextprotocol/tool-resolution"].resolvable`, not in a new
-core `Tool` field. A server MUST NOT mark a tool unless it supports
+`Tool._meta["io.modelcontextprotocol/runtime-annotations"].resolvable`, not in a
+new core `Tool` field. A server MUST NOT mark a tool unless it supports
 `tools/resolve` for that tool. A server SHOULD omit the marker from a
 `tools/list` response when the current request does not advertise this
 extension.
@@ -219,7 +219,7 @@ fallback relationship.
       "io.modelcontextprotocol/protocolVersion": "2026-07-28",
       "io.modelcontextprotocol/clientCapabilities": {
         "extensions": {
-          "io.modelcontextprotocol/tool-resolution": {}
+          "io.modelcontextprotocol/runtime-annotations": {}
         }
       }
     }
@@ -294,7 +294,7 @@ definitions:
     "io.modelcontextprotocol/protocolVersion": "2026-07-28",
     "io.modelcontextprotocol/clientCapabilities": {
       "extensions": {
-        "io.modelcontextprotocol/tool-resolution": {},
+        "io.modelcontextprotocol/runtime-annotations": {},
         "io.modelcontextprotocol/primitive-annotations": {
           "schemes": ["webmcp.tool-annotations.v1"]
         }
@@ -434,9 +434,9 @@ authorization and validation again during `tools/call`.
 ## Trust model
 
 Resolved annotations are server claims with the same trust level as static
-`ToolAnnotations`. Tool Resolution improves precision from honest servers; it
-does not make annotations enforceable and does not protect against a malicious
-or compromised server.
+`ToolAnnotations`. Runtime Annotations improves precision from honest servers;
+it does not make annotations enforceable and does not protect against a
+malicious or compromised server.
 
 Clients MUST treat resolved metadata as untrusted unless the server is trusted,
 MUST apply local policy independently, and MUST NOT use resolution as a
@@ -473,20 +473,20 @@ The repository includes:
 - A runnable `manage_files` example in `examples/manage-files.ts`.
 - Wire examples in `examples/wire/`, with and without the Primitive Annotations
   composition.
-- Generated JSON Schema at `schema/tool-resolution.schema.json`.
-- Generated type documentation at `docs/generated/tool-resolution-types.md`.
+- Generated JSON Schema at `schema/runtime-annotations.schema.json`.
+- Generated type documentation at `docs/generated/runtime-annotations-types.md`.
 
 Run `npm run check` to regenerate artifacts, type-check, run tests,
 format-check, and execute the example.
 
 ## Relationship to other extensions
 
-- **Primitive Annotations:** optional composition, described above. Tool
-  Resolution does not require it, and Primitive Annotations does not require
-  Tool Resolution. Definitions keep their static schemes; `tools/resolve`
+- **Primitive Annotations:** optional composition, described above. Runtime
+  Annotations does not require it, and Primitive Annotations does not require
+  Runtime Annotations. Definitions keep their static schemes; `tools/resolve`
   returns per-call values in the same envelope.
-- **Data Labels:** unrelated. Data Labels annotate what a call _returned_; Tool
-  Resolution annotates what a call _will do_ before it runs.
+- **Data Labels:** unrelated. Data Labels annotate what a call _returned_;
+  Runtime Annotations annotates what a call _will do_ before it runs.
 - **Action Metadata:** independent. A future revision MAY define a resolved
   object under `ResolveToolResult._meta[its-extension-identifier]`, including
   its conservative fallback and trust semantics, or publish its fields as a
@@ -497,7 +497,7 @@ replacement `Tool`.
 
 ## Changelog
 
-| Date       | Change                                                                                                                                                             |
-| :--------- | :----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 2026-08-20 | Initial experimental extension draft, adapted from SEP-1862 with per-request capability negotiation and a metadata-only result.                                    |
-| 2026-12-21 | Framed as a runtime-annotations extension. Core `ToolAnnotations` remain the baseline; added optional composition with Primitive Annotations for declared schemes. |
+| Date       | Change                                                                                                                                                                                                                        |
+| :--------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 2026-08-20 | Initial experimental extension draft, adapted from SEP-1862 with per-request capability negotiation and a metadata-only result.                                                                                               |
+| 2026-12-21 | Renamed from `io.modelcontextprotocol/tool-resolution` and framed as a runtime-annotations extension. Core `ToolAnnotations` remain the baseline; added optional composition with Primitive Annotations for declared schemes. |
