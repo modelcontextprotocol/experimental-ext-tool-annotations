@@ -24,6 +24,11 @@ response.
 Example schemes are kept in [`schemes/`](../../schemes/). None of them is
 required.
 
+**Scope: responses only.** Data Labels annotate what a request *returns*:
+results and their content blocks. Annotations on the definition of a tool,
+resource, resource template or prompt belong in the sibling
+[Primitive Annotations](./primitive-annotations.mdx) extension.
+
 ## What labels do not mean
 
 A label is a claim made by whoever produced it. This extension does not make a
@@ -187,7 +192,8 @@ scheme.
 ### Lifecycle
 
 Labels describe a specific response, not a tool definition, so they do not take
-part in `notifications/tools/list_changed`.
+part in `notifications/tools/list_changed`. Definition-level annotations use
+[Primitive Annotations](./primitive-annotations.mdx).
 
 ## Client and host integration (optional)
 

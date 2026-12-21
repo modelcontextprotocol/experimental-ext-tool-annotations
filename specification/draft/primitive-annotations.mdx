@@ -1,0 +1,139 @@
+---
+title: Primitive Annotations
+---
+
+<Info>**Protocol Revision**: draft</Info>
+
+**Proposed extension identifier:** `io.modelcontextprotocol/primitive-annotations`
+
+> **Experimental proposal.** This is an incubation draft of the
+> [Tool Annotations Interest Group](https://modelcontextprotocol.io/community/tool-annotations/charter),
+> not an official MCP specification.
+
+## Abstract
+
+This extension gives independent annotation schemes a common place on
+**primitive definitions**: tools, resources, resource templates and prompts.
+It defines only the envelope and how support is advertised. Each scheme
+defines its own fields, meaning, validation, and which primitive types it
+applies to. No scheme is required.
+
+The goal is to let anyone experiment with a new annotation by publishing a
+scheme, without changing the MCP specification or this extension. A scheme
+that proves useful can later be proposed for the core specification on its own.
+
+### Which extension?
+
+| You want to annotate… | Use | Example |
+| :--- | :--- | :--- |
+| What a primitive *is* or *does*, as listed by `tools/list`, `resources/list`, `resources/templates/list` or `prompts/list` | Primitive Annotations (this extension) | "This tool has consequential effects." |
+| What a request *returned*: a result or a content block | [Data Labels](./data-labels.mdx) | "This result contains personal data." |
+
+The two extensions use the same envelope and negotiation model but are
+independent. A server can implement either or both. Schemes are listed
+separately for each in [`schemes/`](../../schemes/index.md).
+
+## Specification
+
+The key words MUST, MUST NOT, SHOULD, SHOULD NOT and MAY are to be read as
+described in [RFC 2119](https://www.rfc-editor.org/rfc/rfc2119).
+
+This extension uses the [SEP-2133](https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/seps/2133-extensions.md)
+`extensions` capability and the base MCP `_meta` field. It does not depend on
+Data Labels.
+
+### Capability negotiation
+
+Servers and clients advertise the same settings object in
+`capabilities.extensions["io.modelcontextprotocol/primitive-annotations"]`:
+
+```json
+{
+  "schemes": [
+    "webmcp.tool-annotations.v1",
+    "undo-cost.v1",
+    "com.example.display-group.v1"
+  ]
+}
+```
+
+The `schemes` array MUST contain unique identifiers and MAY be empty. An
+identifier MUST start with an ASCII letter or digit and use only ASCII letters,
+digits, `.`, `_`, `-`, and `/`. Authors SHOULD use a version suffix and a prefix
+they control for independently published schemes.
+
+Servers that attach annotations SHOULD list every scheme they may attach.
+Clients SHOULD list the schemes they read; clients that read none MAY send an
+empty list or omit the extension. Servers SHOULD attach only schemes the client
+advertises but MAY attach others. Advertising a scheme is not a promise to
+enforce it.
+
+### Definition metadata
+
+Annotations MAY appear in the `_meta` of a `Tool`, `Resource`,
+`ResourceTemplate`, or `Prompt` definition (for example, on an item returned by
+`tools/list`, `resources/list`, `resources/templates/list`, or `prompts/list`).
+They MUST NOT appear under this extension key on the enclosing list result,
+execution results, or content blocks.
+
+The value at `_meta["io.modelcontextprotocol/primitive-annotations"]` MUST
+contain a `schemes` object. Each scheme ID appears at most once and maps to any
+valid JSON value defined by that scheme. Several schemes can coexist on one
+definition. The envelope defines no precedence between them and leaves other
+`_meta` keys unchanged.
+
+Annotation changes are definition changes and follow the existing list-change
+rules for the corresponding primitive.
+
+### Client behavior
+
+Clients MUST ignore unknown schemes without failing the request and SHOULD
+validate scheme values before use. When forwarding or storing a definition,
+clients SHOULD preserve unknown entries unchanged. Annotations are server
+claims, not verified facts. A missing or unknown annotation does not imply
+safety, permission, or any particular behavior.
+
+## Worked example
+
+The [`tool-definition.json`](../../examples/primitive-annotations/tool-definition.json)
+example carries three schemes on one booking tool:
+
+- [`webmcp.tool-annotations.v1`](../../schemes/webmcp-tool-annotations/index.md)
+  mirrors the enum-based tool annotations proposed for WebMCP
+  (`effectHint`, `outputTrustHint`, `audienceHint`). It was shared by Dom
+  Farolino and proposed by Jake Archibald, and is here for alignment, not as
+  an endorsement.
+- [`undo-cost.v1`](../../schemes/undo-cost/index.md) illustrates how the
+  experimental [undo and cost proposal in PR #11](https://github.com/modelcontextprotocol/experimental-ext-tool-annotations/pull/11)
+  by [@murthy-g](https://github.com/murthy-g) could fit in the envelope.
+- [`com.example.display-group.v1`](../../schemes/display-group/index.md)
+  suggests a display group without changing the tool's behavior.
+
+[`prompt-definition.json`](../../examples/primitive-annotations/prompt-definition.json)
+uses the same envelope on a prompt. The
+[wire fixtures](../../examples/primitive-annotations/) and
+[envelope schema](../../schema/primitive-annotations.schema.json) are checked by
+`npm run check`.
+
+## Relationship to existing tool metadata
+
+Core `ToolAnnotations` hints such as `readOnlyHint` and `destructiveHint` stay
+where they are. [Action Metadata](./action-metadata.mdx) defines specific
+tool-behavior fields; Primitive Annotations defines only an envelope and
+neither moves nor replaces those fields. A scheme can sit beside core hints, as
+`webmcp.tool-annotations.v1` does; its scheme document gives an approximate
+mapping. Its effect and output-trust hints default to `unknown`, while the
+core booleans default to cautious values.
+
+## Open questions
+
+- Should undo/cost or any existing Action Metadata fields eventually use a
+  scheme, or stay in Action Metadata?
+- If a scheme and a core hint or Action Metadata field disagree, should there
+  be shared guidance beyond the scheme's own rules and local policy?
+- Should MCP's core hints move toward an enum shape with an explicit
+  `unknown`, as proposed for WebMCP, and should that be tried as a scheme here
+  first?
+- Should `io.modelcontextprotocol/primitive-annotations` and
+  `io.modelcontextprotocol/data-labels` share one name family (for example
+  "definition annotations" and "response annotations")?

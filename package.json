@@ -9,9 +9,9 @@
   },
   "scripts": {
     "check": "npm run format && npm test && npm run test:python",
-    "format": "prettier --check \".github/**/*.yml\" \"package.json\" \"schema/data-labels.schema.json\" \"examples/data-labels/**\" \"tests/data-labels.test.mjs\"",
-    "format:write": "prettier --write \".github/**/*.yml\" \"package.json\" \"schema/data-labels.schema.json\" \"examples/data-labels/**\" \"tests/data-labels.test.mjs\"",
-    "test": "node --test tests/data-labels.test.mjs",
+    "format": "prettier --check \".github/**/*.yml\" \"package.json\" \"schema/*.schema.json\" \"examples/{data-labels,primitive-annotations}/**\" \"tests/*.test.mjs\"",
+    "format:write": "prettier --write \".github/**/*.yml\" \"package.json\" \"schema/*.schema.json\" \"examples/{data-labels,primitive-annotations}/**\" \"tests/*.test.mjs\"",
+    "test": "node --test tests/*.test.mjs",
     "test:python": "python3 -m unittest discover -s schemes/data-class/examples/python -t schemes/data-class/examples/python"
   },
   "license": "Apache-2.0",
