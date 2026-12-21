@@ -10,6 +10,8 @@
 **Discord:** [#tool-annotations-ig](https://discord.com/channels/1358869848138059966/1482836798517543073)
 **Open work:** [Pull requests](https://github.com/modelcontextprotocol/experimental-ext-tool-annotations/pulls)
 
+See the [problem statement](docs/problem-statement.md) for what these extensions aim to enable.
+
 ## Why split the work?
 
 [SEP-1913 (Trust and Sensitivity Annotations)](https://github.com/modelcontextprotocol/modelcontextprotocol/pull/1913)
