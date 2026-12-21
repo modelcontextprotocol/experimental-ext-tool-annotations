@@ -17,7 +17,7 @@ this is the place to experiment, and to publish schemes for others to try.
 
 - [`data-labels`](specification/draft/data-labels.mdx): labels on responses
 - [`primitive-annotations`](specification/draft/primitive-annotations.mdx): annotations on definitions
-- `runtime-annotations`: annotations resolved at runtime (proposed in [#9](https://github.com/modelcontextprotocol/experimental-ext-tool-annotations/pull/9))
+- [`runtime-annotations`](https://github.com/modelcontextprotocol/experimental-ext-tool-annotations/pull/9): annotations resolved at runtime (proposed in #9)
 - [Schemes index](schemes/index.md): published schemes
 
 See the [problem statement](docs/problem-statement.md) for what these extensions aim to enable.
