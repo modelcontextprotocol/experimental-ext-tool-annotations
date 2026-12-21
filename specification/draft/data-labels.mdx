@@ -185,9 +185,9 @@ candidate `label.authority.v1` scheme) next to `ifc.fides.v1` and `basic.v1`:
 
 This extension uses only its own `_meta` key. Other extensions and vendor keys
 on the same `_meta` object are unaffected. A scheme MUST NOT require changes to
-other `_meta` keys, and other metadata (for example provenance or citation
-metadata defined elsewhere) can be carried alongside labels without being a
-scheme.
+other `_meta` keys. Citation metadata can be carried as a
+[`citation.v1`](../../schemes/citation/index.md) label or alongside labels under
+another `_meta` key, as defined by its format.
 
 ### Lifecycle
 
@@ -215,12 +215,14 @@ by `npm run check`:
 
 | File | Shows |
 | :--- | :--- |
-| `server-capabilities.json` | A server advertising three schemes. |
+| `server-capabilities.json` | A server advertising four schemes. |
 | `client-capabilities-multi.json` | A client that understands two schemes. |
+| `client-capabilities-citation.json` | A client that understands citations and data classification. |
 | `client-capabilities-none.json` | A client with no label support (extension omitted). |
 | `result-multi-scheme.json` | One result carrying three schemes plus an unrelated vendor `_meta` key. |
 | `result-block-level.json` | A result-level label and a different scheme on one content block. |
 | `result-authority-labels.json` | Per-block labels from an external labelling authority alongside other schemes. |
+| `result-citations.json` | SEP-3094 citations on blocks and structured content, alongside data classification. |
 
 `examples/data-labels/read-labels.mjs` is a minimal reader showing that a client
 which supports some schemes sees only those, a client which supports none sees

@@ -26,6 +26,7 @@ schemes can appear on the same object.
 | [Basic flags](./basic/index.md) | `basic.v1` | Example | Earlier `trust-annotations` floor (SEP-1913) |
 | [FIDES information-flow control](./ifc-fides/index.md) | `ifc.fides.v1` | Draft skeleton | [arXiv:2505.23643](https://arxiv.org/abs/2505.23643) |
 | [Data classification](./data-class/index.md) | `data-class.v1` | Draft skeleton | SEP-1913 taxonomy (`class` + regulatory scope) |
+| [Citations](./citation/index.md) | `citation.v1` | Draft | [SEP-3094](https://github.com/modelcontextprotocol/modelcontextprotocol/pull/3094) and [citation audit demo](https://github.com/olaservo/citation-audit-demo) |
 
 ### Proposed elsewhere (not in this repository yet)
 
