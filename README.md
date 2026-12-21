@@ -76,6 +76,7 @@ Labels on results and content blocks. See the
 | [Basic flags](schemes/basic/index.md) | `basic.v1` |
 | [FIDES information-flow control](schemes/ifc-fides/index.md) | `ifc.fides.v1` |
 | [Data classification](schemes/data-class/index.md) | `data-class.v1` |
+| [Derivation lineage](schemes/lineage-derivation/index.md) | `lineage.derivation.v1` |
 
 ### Definition annotations: `primitive-annotations`
 
