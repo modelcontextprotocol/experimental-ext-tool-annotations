@@ -43,7 +43,7 @@ See [docs/decisions.md](docs/decisions.md) for the decision record and
 | :--- | :--- | :--- | :--- | :--- |
 | [`io.modelcontextprotocol/data-labels`](specification/draft/data-labels.mdx) | Responses (results, content blocks) | Draft | A standard place for data labels from independent **schemes**: servers advertise the schemes they emit, clients advertise the schemes they read (zero or more), and labels are carried in `_meta` keyed by scheme. Supersedes [`trust-annotations`](specification/draft/trust-annotations.mdx). | Schema, examples and tests in this repo (`npm run check`). |
 | [`io.modelcontextprotocol/primitive-annotations`](specification/draft/primitive-annotations.mdx) | Definitions (tools, resources, resource templates, prompts) | Proposal | A negotiated `_meta` envelope for independent annotation schemes on tool, resource, resource template and prompt definitions. | Schema, examples and tests in this repo (`npm run check`). |
-| [`io.modelcontextprotocol/action-metadata`](specification/draft/action-metadata.mdx) | Tool definitions (`ToolAnnotations`) | Draft skeleton | `inputMetadata` / `returnMetadata` / outcome classifiers (incl. `requires_review`) on `ToolAnnotations`, describing where inputs go, where outputs originate, and what real-world effects a tool can cause. | Originally [SEP-2061 (Action Security Metadata)](https://github.com/modelcontextprotocol/modelcontextprotocol/pull/2061) by [@rreichel3](https://github.com/rreichel3) — closed 2026-06-13 in favour of this extension; worked example `read_drafts` / `list_inbox` / `send_email`. |
+| [`io.modelcontextprotocol/action-metadata`](specification/draft/action-metadata.mdx) | — | Superseded | Replaced by the [`action.v1`](schemes/action/index.md) and [`data-flow.v1`](schemes/data-flow/index.md) `primitive-annotations` schemes. | Originally [SEP-2061 (Action Security Metadata)](https://github.com/modelcontextprotocol/modelcontextprotocol/pull/2061) by [@rreichel3](https://github.com/rreichel3). |
 
 Each extension is proposed in its own pull request so it can be reviewed and
 graduate on its own clock.
@@ -87,7 +87,8 @@ as a scheme rather than changing the spec. See the
 | Scheme | Identifier |
 | :--- | :--- |
 | [WebMCP tool annotations](schemes/webmcp-tool-annotations/index.md) (experimental mirror) | `webmcp.tool-annotations.v1` |
-| [Undo and cost](schemes/undo-cost/index.md) (illustrative, from [PR #11](https://github.com/modelcontextprotocol/experimental-ext-tool-annotations/pull/11)) | `undo-cost.v1` |
+| [Action](schemes/action/index.md): outcome, review, undo, cost | `action.v1` |
+| [Data flow](schemes/data-flow/index.md): where inputs go, where outputs come from | `data-flow.v1` |
 | [Display group](schemes/display-group/index.md) (illustrative) | `com.example.display-group.v1` |
 
 Proposed and candidate schemes for both extensions are listed in

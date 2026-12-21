@@ -4,9 +4,10 @@
     "extensions": {
       "io.modelcontextprotocol/primitive-annotations": {
         "schemes": [
-          "undo-cost.v1",
-          "com.example.display-group.v1",
-          "webmcp.tool-annotations.v1"
+          "action.v1",
+          "data-flow.v1",
+          "webmcp.tool-annotations.v1",
+          "com.example.display-group.v1"
         ]
       }
     },

@@ -68,12 +68,15 @@ record before any rename lands:
   `decision_ref` / `attestation_ref` / `policy_profile`. Is `evidenceRef` the
   clearest umbrella, or should the pointer name the kind of thing it references?
 
-## action-metadata
+## action-metadata (superseded)
 
-- Coexistence vs. replacement of legacy `destructiveHint` / `readOnlyHint` /
-  `idempotentHint` / `openWorldHint`.
-- Open strings vs. closed enums for `destination` / `source` / `sensitivity`.
-- Does `requiresReview` need a machine-readable *reason* for good client UX?
+`action-metadata` is now the [`action.v1`](../schemes/action/index.md) and
+[`data-flow.v1`](../schemes/data-flow/index.md) schemes. Their open questions
+(including enums for `destination` / `source` / `sensitivity` and a reason for
+`requiresReview`) live in those scheme documents. Coexistence with the core
+`destructiveHint` / `readOnlyHint` / `idempotentHint` / `openWorldHint` hints is
+an open question in
+[`primitive-annotations`](../specification/draft/primitive-annotations.mdx).
 
 ## ifc-fides (scheme)
 

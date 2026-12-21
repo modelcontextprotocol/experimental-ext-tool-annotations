@@ -40,7 +40,7 @@ A recurring pattern from the IG research (Joanna's "phases" work, and the
 SEP-1913 thread): rather than blanket-blocking flows a policy engine is unsure
 about, **flag the specific call for user confirmation**. This preserves utility
 while keeping a human on the genuinely risky edges, and is the recommended
-default for `requiresReview` ([`action-metadata`](../specification/draft/action-metadata.mdx))
+default for `requiresReview` (the [`action.v1`](../schemes/action/index.md) scheme)
 and for IFC policy violations (the [`ifc-fides`](../schemes/ifc-fides/index.md) scheme).
 
 ## Cross-domain is the hard case

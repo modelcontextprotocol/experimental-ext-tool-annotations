@@ -50,8 +50,9 @@ Servers and clients advertise the same settings object in
 ```json
 {
   "schemes": [
+    "action.v1",
+    "data-flow.v1",
     "webmcp.tool-annotations.v1",
-    "undo-cost.v1",
     "com.example.display-group.v1"
   ]
 }
@@ -98,39 +99,44 @@ safety, permission, or any particular behavior.
 The [`tool-definition.json`](../../examples/primitive-annotations/tool-definition.json)
 example carries three schemes on one booking tool:
 
+- [`action.v1`](../../schemes/action/index.md): `outcome`, `requiresReview`,
+  and the `undo` and `cost` fields proposed by
+  [@murthy-g](https://github.com/murthy-g) in [PR #11](https://github.com/modelcontextprotocol/experimental-ext-tool-annotations/pull/11).
+- [`data-flow.v1`](../../schemes/data-flow/index.md): where the tool's inputs
+  go and where its outputs come from.
 - [`webmcp.tool-annotations.v1`](../../schemes/webmcp-tool-annotations/index.md)
   mirrors the enum-based tool annotations proposed for WebMCP
   (`effectHint`, `outputTrustHint`, `audienceHint`). It was shared by Dom
   Farolino and proposed by Jake Archibald, and is here for alignment, not as
   an endorsement.
-- [`undo-cost.v1`](../../schemes/undo-cost/index.md) illustrates how the
-  experimental [undo and cost proposal in PR #11](https://github.com/modelcontextprotocol/experimental-ext-tool-annotations/pull/11)
-  by [@murthy-g](https://github.com/murthy-g) could fit in the envelope.
-- [`com.example.display-group.v1`](../../schemes/display-group/index.md)
-  suggests a display group without changing the tool's behavior.
 
 [`prompt-definition.json`](../../examples/primitive-annotations/prompt-definition.json)
-uses the same envelope on a prompt. The
-[wire fixtures](../../examples/primitive-annotations/) and
-[envelope schema](../../schema/primitive-annotations.schema.json) are checked by
-`npm run check`.
+carries the illustrative [`com.example.display-group.v1`](../../schemes/display-group/index.md)
+on a prompt, to show the envelope is not tool-specific. The
+[wire fixtures](../../examples/primitive-annotations/),
+[envelope schema](../../schema/primitive-annotations.schema.json) and each
+scheme's own schema are checked by `npm run check`.
 
 ## Relationship to existing tool metadata
 
 Core `ToolAnnotations` hints such as `readOnlyHint` and `destructiveHint` stay
-where they are. [Action Metadata](./action-metadata.mdx) defines specific
-tool-behavior fields; Primitive Annotations defines only an envelope and
-neither moves nor replaces those fields. A scheme can sit beside core hints, as
-`webmcp.tool-annotations.v1` does; its scheme document gives an approximate
-mapping. Its effect and output-trust hints default to `unknown`, while the
-core booleans default to cautious values.
+where they are, and this extension adds nothing to the tool's `annotations`
+field: the core specification owns it. Schemes go in `_meta` instead, where they
+are negotiated. The superseded [Action Metadata](./action-metadata.mdx) draft
+put its fields under `annotations`; they are now the `action.v1` and
+`data-flow.v1` schemes.
+
+A scheme can sit beside core hints. `action.v1` and
+`webmcp.tool-annotations.v1` each describe how they relate to them. The WebMCP
+effect and output-trust hints default to `unknown`, while the core booleans
+default to cautious values.
 
 ## Open questions
 
-- Should undo/cost or any existing Action Metadata fields eventually use a
-  scheme, or stay in Action Metadata?
-- If a scheme and a core hint or Action Metadata field disagree, should there
-  be shared guidance beyond the scheme's own rules and local policy?
+- If a scheme and a core hint disagree, should there be shared guidance
+  beyond the scheme's own rules and local policy?
+- `action.v1` (`outcome`) and `webmcp.tool-annotations.v1` (`effectHint`)
+  overlap. Should one effect vocabulary win before either graduates?
 - Should MCP's core hints move toward an enum shape with an explicit
   `unknown`, as proposed for WebMCP, and should that be tried as a scheme here
   first?

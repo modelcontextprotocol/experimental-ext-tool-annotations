@@ -186,3 +186,20 @@ local policy, is optional and supplied by scheme authors or hosts. These are
 breaking changes, so SEP-2133 requires a new identifier. This revises the
 2026-06-16 "emit both" decision: emitting `basic.v1` alongside a richer scheme
 is now a scheme-level recommendation, not an extension requirement.
+
+## 2026-12-21 — `action-metadata` becomes two `primitive-annotations` schemes
+
+**Decision.** The `action-metadata` draft is superseded. `outcome`,
+`requiresReview`, and the `undo` and `cost` fields from
+[PR #11](https://github.com/modelcontextprotocol/experimental-ext-tool-annotations/pull/11) become the [`action.v1`](../schemes/action/index.md) scheme.
+`inputMetadata` and `returnMetadata` become the
+[`data-flow.v1`](../schemes/data-flow/index.md) scheme. Both are carried in the
+definition's `_meta` under
+[`primitive-annotations`](../specification/draft/primitive-annotations.mdx), not
+in the tool's `annotations` field. `action-metadata.mdx` is kept as a superseded
+pointer.
+
+**Rationale.** The core specification owns `ToolAnnotations`, and keys added
+there are not negotiated. As schemes, the two concerns can be adopted
+separately, and new tool-behavior fields can be tried without changing an
+extension draft.
