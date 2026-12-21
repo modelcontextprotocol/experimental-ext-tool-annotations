@@ -10,6 +10,16 @@
 **Discord:** [#tool-annotations-ig](https://discord.com/channels/1358869848138059966/1482836798517543073)
 **Open work:** [Pull requests](https://github.com/modelcontextprotocol/experimental-ext-tool-annotations/pulls)
 
+This repository features extensions that manage metadata for MCP primitives.
+Whether you are in a regulated industry, rolling out agents to enterprises,
+building MCP clients or servers, or researching agent security and privacy,
+this is the place to experiment, and to publish schemes for others to try.
+
+- [`data-labels`](specification/draft/data-labels.mdx): labels on responses
+- [`primitive-annotations`](specification/draft/primitive-annotations.mdx): annotations on definitions
+- `runtime-annotations`: annotations resolved at runtime (proposed in [#9](https://github.com/modelcontextprotocol/experimental-ext-tool-annotations/pull/9))
+- [Schemes index](schemes/index.md): published schemes
+
 See the [problem statement](docs/problem-statement.md) for what these extensions aim to enable.
 
 ## Why split the work?
