@@ -10,15 +10,21 @@
 **Discord:** [#tool-annotations-ig](https://discord.com/channels/1358869848138059966/1482836798517543073)
 **Open work:** [Pull requests](https://github.com/modelcontextprotocol/experimental-ext-tool-annotations/pulls)
 
-This repository features extensions that manage metadata for MCP primitives.
-Whether you are in a regulated industry, rolling out agents to enterprises,
-building MCP clients or servers, or researching agent security and privacy,
-this is the place to experiment, and to publish schemes for others to try.
+## Why this repository exists
 
-- [`data-labels`](specification/draft/data-labels.mdx): labels on responses
-- [`primitive-annotations`](specification/draft/primitive-annotations.mdx): annotations on definitions
-- [`runtime-annotations`](https://github.com/modelcontextprotocol/experimental-ext-tool-annotations/pull/9): annotations resolved at runtime (proposed in #9)
-- [Schemes index](schemes/index.md): published schemes
+MCP has no shared place to experiment with metadata on its primitives: labels on the data a tool returns, annotations on tools, resources and prompts, and annotations resolved for a specific call. Without one, each client, server and industry invents its own, and nothing converges.
+
+This repository is that place. It hosts three experimental extensions:
+
+- **[Data Labels](specification/draft/data-labels.mdx)**: labels on responses, such as sensitivity, provenance or citations.
+- **[Primitive Annotations](specification/draft/primitive-annotations.mdx)**: annotations on tool, resource, resource-template and prompt definitions.
+- **[Runtime Annotations](https://github.com/modelcontextprotocol/experimental-ext-tool-annotations/pull/9)** (proposed): annotations resolved for a specific call before it runs.
+
+Each extension is a thin envelope. The meaning lives in **[schemes](schemes/index.md)**, which anyone can publish here for others to implement. A server can emit several schemes, and a client reads only the ones it understands.
+
+**Who it's for:** teams in regulated industries, enterprises rolling out agents, MCP client and server builders, and researchers working on agent security and privacy.
+
+MCP doesn't mandate any scheme. Schemes that gain real adoption, or that a regulator requires, may be put forward for the core spec through new Extensions Track SEPs.
 
 See the [problem statement](docs/problem-statement.md) for what these extensions aim to enable.
 
