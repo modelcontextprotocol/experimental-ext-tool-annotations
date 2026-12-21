@@ -87,8 +87,9 @@ not named or linked.
 > **Superseded** by the 2026-12-21 entry "Pre-flight (SEP-1862) incubates as a
 > runtime-annotations extension". Kept for history.
 
-**Decision.** These extensions are response-level and do not depend on Tool
-Resolution. SEP-1862 remains a core/Standards-Track protocol change.
+**Decision.** These extensions are response-level and do not depend on Runtime
+Annotations (then SEP-1862 pre-flight). SEP-1862 remains a core/Standards-Track
+protocol change.
 
 **Rationale.** The 2026-05-28 IG meeting concluded pre-flight is inherently a
 protocol-level change, not an extension.
