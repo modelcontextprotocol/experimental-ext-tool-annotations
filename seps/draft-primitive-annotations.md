@@ -43,6 +43,11 @@ under [SEP-2133](https://github.com/modelcontextprotocol/modelcontextprotocol/bl
 
 The [incubation repository](https://github.com/modelcontextprotocol/experimental-ext-tool-annotations)
 introduced the envelope in [PR #20](https://github.com/modelcontextprotocol/experimental-ext-tool-annotations/pull/20).
+Earlier history includes
+[SEP-1913](https://github.com/modelcontextprotocol/modelcontextprotocol/pull/1913),
+which proposed trust and sensitivity annotations on requests and responses
+and is now closed and
+[points to this repository](https://github.com/modelcontextprotocol/modelcontextprotocol/pull/1913#issuecomment-7915991285).
 Using an envelope instead of adding fields to core `ToolAnnotations` lets
 different schemes coexist and apply to primitives other than tools. The
 [scheme catalog](../schemes/index.md#primitive-annotation-schemes-definitions)
