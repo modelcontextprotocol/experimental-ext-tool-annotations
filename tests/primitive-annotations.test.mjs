@@ -92,3 +92,27 @@ test("clients ignore unknown schemes without changing the definition", () => {
   );
   assert.deepEqual(tool, before);
 });
+
+test("the envelope is not tool-specific", async () => {
+  const prompt = await ex("prompt-definition.json");
+  assert.deepEqual(readAnnotations(prompt, declaredSchemes(clientOne)), {
+    "com.example.display-group.v1": "Travel",
+  });
+});
+
+test("webmcp.tool-annotations.v1 accepts only the enum shape", async () => {
+  const webmcp = ajv.compile(
+    await load("../schemes/webmcp-tool-annotations/schema.json"),
+  );
+  const value = tool._meta[EXTENSION_ID].schemes["webmcp.tool-annotations.v1"];
+  assert.equal(webmcp(value), true, ajv.errorsText(webmcp.errors));
+  assert.equal(webmcp({}), true);
+  for (const bad of [
+    { effectHint: "destructive" },
+    { outputTrustHint: false },
+    { audienceHint: "unknown" },
+    { readOnlyHint: true },
+  ]) {
+    assert.equal(webmcp(bad), false, JSON.stringify(bad));
+  }
+});

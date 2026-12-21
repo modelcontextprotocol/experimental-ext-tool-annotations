@@ -39,22 +39,37 @@ See [docs/decisions.md](docs/decisions.md) for the decision record and
 
 ## Extensions
 
-| Identifier | Status | What it specifies | Reference implementation(s) |
-| :--- | :--- | :--- | :--- |
-| [`io.modelcontextprotocol/data-labels`](specification/draft/data-labels.mdx) | Draft | A standard place for data labels from independent **schemes**: servers advertise the schemes they emit, clients advertise the schemes they read (zero or more), and labels are carried in `_meta` keyed by scheme. Supersedes [`trust-annotations`](specification/draft/trust-annotations.mdx). | Schema, examples and tests in this repo (`npm run check`). |
-| [`io.modelcontextprotocol/primitive-annotations`](specification/draft/primitive-annotations.mdx) | Proposal | A negotiated `_meta` envelope for independent annotation schemes on tool, resource, resource template and prompt definitions. | Schema, examples and tests in this repo (`npm run check`). |
-| [`io.modelcontextprotocol/action-metadata`](specification/draft/action-metadata.mdx) | Draft skeleton | `inputMetadata` / `returnMetadata` / outcome classifiers (incl. `requires_review`) on `ToolAnnotations`, describing where inputs go, where outputs originate, and what real-world effects a tool can cause. | Originally [SEP-2061 (Action Security Metadata)](https://github.com/modelcontextprotocol/modelcontextprotocol/pull/2061) by [@rreichel3](https://github.com/rreichel3) — closed 2026-06-13 in favour of this extension; worked example `read_drafts` / `list_inbox` / `send_email`. |
+| Identifier | Annotates | Status | What it specifies | Reference implementation(s) |
+| :--- | :--- | :--- | :--- | :--- |
+| [`io.modelcontextprotocol/data-labels`](specification/draft/data-labels.mdx) | Responses (results, content blocks) | Draft | A standard place for data labels from independent **schemes**: servers advertise the schemes they emit, clients advertise the schemes they read (zero or more), and labels are carried in `_meta` keyed by scheme. Supersedes [`trust-annotations`](specification/draft/trust-annotations.mdx). | Schema, examples and tests in this repo (`npm run check`). |
+| [`io.modelcontextprotocol/primitive-annotations`](specification/draft/primitive-annotations.mdx) | Definitions (tools, resources, resource templates, prompts) | Proposal | A negotiated `_meta` envelope for independent annotation schemes on tool, resource, resource template and prompt definitions. | Schema, examples and tests in this repo (`npm run check`). |
+| [`io.modelcontextprotocol/action-metadata`](specification/draft/action-metadata.mdx) | Tool definitions (`ToolAnnotations`) | Draft skeleton | `inputMetadata` / `returnMetadata` / outcome classifiers (incl. `requires_review`) on `ToolAnnotations`, describing where inputs go, where outputs originate, and what real-world effects a tool can cause. | Originally [SEP-2061 (Action Security Metadata)](https://github.com/modelcontextprotocol/modelcontextprotocol/pull/2061) by [@rreichel3](https://github.com/rreichel3) — closed 2026-06-13 in favour of this extension; worked example `read_drafts` / `list_inbox` / `send_email`. |
 
 Each extension is proposed in its own pull request so it can be reviewed and
 graduate on its own clock.
 
-## Data-labelling schemes
+## Two kinds of annotation
 
-The [`schemes/`](schemes/) folder holds **example and candidate** schemes for
-`data-labels`. Each defines its own fields and meaning; none is required, and a
-response can carry several at once. Labels are claims: they do not imply trust,
-access, enforcement, compliance or endorsement, and an absent label is not a
-safety assertion.
+Annotations are split by **what they describe**. Each kind has its own
+extension and its own schemes. A scheme plugs into one extension, not both.
+
+**Which one do I use?** If the annotation describes a primitive as listed
+(what a tool *is* or *does*, whatever it is called with), use
+`primitive-annotations`. If it describes what one call *returned*, use
+`data-labels`. For example, "this tool books travel and costs money" is a
+definition annotation; "this result contains personal data" is a response
+label.
+
+Both use the same pattern: servers and clients advertise `schemes` lists, and
+values sit in `_meta[<extension-id>].schemes[<scheme-id>]`. Each scheme defines
+its own fields and meaning. None is required, and several can appear on the same
+object. Annotations are claims: they do not imply trust, access, enforcement,
+compliance or endorsement, and a missing annotation is not a safety assertion.
+
+### Response annotations: `data-labels`
+
+Labels on results and content blocks. See the
+[spec](specification/draft/data-labels.mdx).
 
 | Scheme | Identifier |
 | :--- | :--- |
@@ -62,7 +77,21 @@ safety assertion.
 | [FIDES information-flow control](schemes/ifc-fides/index.md) | `ifc.fides.v1` |
 | [Data classification](schemes/data-class/index.md) | `data-class.v1` |
 
-Proposed and candidate schemes are listed in [`schemes/index.md`](schemes/index.md).
+### Definition annotations: `primitive-annotations`
+
+Annotations on tool, resource, resource template and prompt definitions. This
+is the place to experiment with a new definition-level annotation: publish it
+as a scheme rather than changing the spec. See the
+[spec](specification/draft/primitive-annotations.mdx).
+
+| Scheme | Identifier |
+| :--- | :--- |
+| [WebMCP tool annotations](schemes/webmcp-tool-annotations/index.md) (experimental mirror) | `webmcp.tool-annotations.v1` |
+| [Undo and cost](schemes/undo-cost/index.md) (illustrative, from [PR #11](https://github.com/modelcontextprotocol/experimental-ext-tool-annotations/pull/11)) | `undo-cost.v1` |
+| [Display group](schemes/display-group/index.md) (illustrative) | `com.example.display-group.v1` |
+
+Proposed and candidate schemes for both extensions are listed in
+[`schemes/index.md`](schemes/index.md).
 
 ## Relationship to SEP-1913
 
@@ -94,9 +123,9 @@ This repo mirrors the structure of official extension repositories such as
 [`ext-auth`](https://github.com/modelcontextprotocol/ext-auth):
 
 ```
-specification/draft/<extension-name>.mdx   # one spec per extension (data-labels, action-metadata)
+specification/draft/<extension-name>.mdx   # one spec per extension
 schema/, examples/, tests/                  # JSON Schema, wire examples and tests (npm run check)
-schemes/                                    # example data-label and primitive annotation schemes
+schemes/                                    # schemes, grouped by the extension they plug into
 docs/                                       # decision log, open questions, related work
 MAINTAINERS.md                              # IG facilitators
 ```

@@ -3,8 +3,13 @@
     "tools": {},
     "extensions": {
       "io.modelcontextprotocol/primitive-annotations": {
-        "schemes": ["undo-cost.v1", "com.example.display-group.v1"]
+        "schemes": [
+          "undo-cost.v1",
+          "com.example.display-group.v1",
+          "webmcp.tool-annotations.v1"
+        ]
       }
-    }
+    },
+    "prompts": {}
   }
 }
