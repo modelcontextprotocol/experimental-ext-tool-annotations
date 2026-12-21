@@ -38,7 +38,9 @@ under [SEP-2133](https://github.com/modelcontextprotocol/modelcontextprotocol/bl
 ## Rationale
 
 The [incubation repository](https://github.com/modelcontextprotocol/experimental-ext-tool-annotations)
-carries forward the response-labelling work from [SEP-1913](https://github.com/modelcontextprotocol/modelcontextprotocol/pull/1913).
+carries forward the response-labelling work from [SEP-1913](https://github.com/modelcontextprotocol/modelcontextprotocol/pull/1913),
+which is now closed and
+[points to this repository](https://github.com/modelcontextprotocol/modelcontextprotocol/pull/1913#issuecomment-7915991285).
 Putting a fixed taxonomy in core would make experiments in one domain depend
 on changes to the protocol for everyone. The [scheme catalog](../schemes/index.md#data-label-schemes-responses)
 lists experimental examples for coordination, not endorsement. MCP mandates
