@@ -26,12 +26,10 @@ specification, making it hard for implementers to converge.
 
 ## Specification
 
-The [extension specification under review in PR #9](https://github.com/modelcontextprotocol/experimental-ext-tool-annotations/blob/sammorrowdrums-tool-resolution-extension/specification/draft/tool-resolution.mdx)
+The [extension specification under review in PR #9](https://github.com/modelcontextprotocol/experimental-ext-tool-annotations/blob/sammorrowdrums-tool-resolution-extension/specification/draft/runtime-annotations.mdx)
 is the intended normative wire specification, subject to the revisions in
 [PR #9](https://github.com/modelcontextprotocol/experimental-ext-tool-annotations/pull/9).
-The extension identifier is `io.modelcontextprotocol/runtime-annotations`;
-PR #9 still uses the earlier Tool Resolution name and file path until it is
-renamed.
+The extension identifier is `io.modelcontextprotocol/runtime-annotations`.
 
 In the proposed shape, `tools/resolve` is a negotiated, non-executing
 operation. It takes the selected tool and intended arguments and returns a
