@@ -55,8 +55,10 @@ class DataClassTest(unittest.TestCase):
         s = Session()
         s.observe({"content": [], "_meta": attach({}, DataClass.regulated("hipaa"))})
         s.observe({"content": [{"type": "text", "text": "x", "_meta": attach({}, DataClass("restricted"))}]})
+        meta = attach({}, DataClass.regulated("gdpr"))
+        s.observe({"contents": [{"uri": "file:///report.txt", "text": "x", "_meta": meta}]})
         s.observe({"content": [{"type": "text", "text": "unlabelled"}]})
-        self.assertEqual(s.current.to_wire(), {"class": "restricted", "regulatory": ["hipaa"]})
+        self.assertEqual(s.current.to_wire(), {"class": "restricted", "regulatory": ["gdpr", "hipaa"]})
         self.assertEqual(s.unlabelled, 1)
 
 

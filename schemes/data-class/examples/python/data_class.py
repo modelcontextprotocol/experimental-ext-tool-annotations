@@ -9,6 +9,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from typing import Any
+from unittest import result
 
 EXTENSION_ID = "io.modelcontextprotocol/data-labels"
 SCHEME_ID = "data-class.v1"
@@ -126,7 +127,8 @@ class Session:
 
     def observe(self, result: dict[str, Any]) -> None:
         found = [read(result.get("_meta"))]
-        found += [read(item.get("_meta")) for item in result.get("content", [])]
+        items = result.get("content", result.get("contents", []))
+        found += [read(item.get("_meta")) for item in items]
         labels = [f for f in found if f is not None]
         if not labels:
             self.unlabelled += 1
