@@ -9,7 +9,6 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field
 from typing import Any
-from unittest import result
 
 EXTENSION_ID = "io.modelcontextprotocol/data-labels"
 SCHEME_ID = "data-class.v1"
