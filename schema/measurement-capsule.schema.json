@@ -1,0 +1,79 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://modelcontextprotocol.io/schemas/experimental/measurement-capsule.v1.schema.json",
+  "title": "MCP Data-Label Scheme: measurement-capsule.v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "scheme",
+    "capsuleId",
+    "plane",
+    "subjectRef",
+    "proposition",
+    "verificationState",
+    "epistemicOutcome"
+  ],
+  "properties": {
+    "scheme": {
+      "const": "measurement-capsule.v1"
+    },
+    "capsuleId": {
+      "type": "string",
+      "pattern": "^sha256:[0-9a-f]{64}$"
+    },
+    "plane": {
+      "type": "string",
+      "enum": ["observation", "decision"]
+    },
+    "subjectRef": {
+      "type": "string",
+      "minLength": 1
+    },
+    "proposition": {
+      "type": "string",
+      "minLength": 1
+    },
+    "verificationState": {
+      "type": "string",
+      "enum": ["verified", "unverified", "contradicted"]
+    },
+    "epistemicOutcome": {
+      "type": "string",
+      "enum": [
+        "satisfied",
+        "contradicted",
+        "inconclusive",
+        "tie_measured",
+        "untested_held"
+      ]
+    },
+    "citedObservationIds": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^sha256:[0-9a-f]{64}$"
+      }
+    },
+    "ceremonyPin": {
+      "type": ["string", "null"],
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "nonCertificationNotice": {
+      "type": "string"
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": { "plane": { "const": "decision" } },
+        "required": ["plane"]
+      },
+      "then": {
+        "required": ["citedObservationIds"],
+        "properties": {
+          "citedObservationIds": { "minItems": 1 }
+        }
+      }
+    }
+  ]
+}

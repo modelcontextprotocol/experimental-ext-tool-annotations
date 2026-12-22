@@ -27,6 +27,7 @@ schemes can appear on the same object.
 | [FIDES information-flow control](./ifc-fides/index.md) | `ifc.fides.v1` | Draft skeleton | [arXiv:2505.23643](https://arxiv.org/abs/2505.23643) |
 | [Data classification](./data-class/index.md) | `data-class.v1` | Draft skeleton | SEP-1913 taxonomy (`class` + regulatory scope) |
 | [Microsoft Purview sensitivity labels](./purview/index.md) | `label.purview.v1` | Proposed | [Issue #16](https://github.com/modelcontextprotocol/experimental-ext-tool-annotations/issues/16) |
+| [SCITT measurement capsule](./measurement-capsule/index.md) | `measurement-capsule.v1` | Proposed | [Issue #15](https://github.com/modelcontextprotocol/experimental-ext-tool-annotations/issues/15), [`draft-templeman-scitt-measurement-capsule`](https://datatracker.ietf.org/doc/draft-templeman-scitt-measurement-capsule/) |
 
 ## Design patterns
 
