@@ -126,7 +126,8 @@ class Session:
 
     def observe(self, result: dict[str, Any]) -> None:
         found = [read(result.get("_meta"))]
-        found += [read(item.get("_meta")) for item in result.get("content", [])]
+        items = result.get("content", result.get("contents", []))
+        found += [read(item.get("_meta")) for item in items]
         labels = [f for f in found if f is not None]
         if not labels:
             self.unlabelled += 1
