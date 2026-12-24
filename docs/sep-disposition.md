@@ -1,13 +1,15 @@
-# SEP disposition: what happens to the existing proposals
+# Earlier SEPs and the path to official extensions
 
-This document explains how the existing trust/privacy/annotation SEPs map onto
-the experimental extensions incubated in this repository, and what is proposed
-to happen to each SEP. It exists so that anyone arriving from one of those PRs
-can understand the plan without reading the whole thread.
+This repository is where the [problem framing](./problem-statement.md) and the
+experimental extensions are developed. The earlier trust, privacy and
+annotation SEPs are linked here to credit the proposals and discussions that
+informed the work.
 
-> **Status:** proposal / options. Nothing here is decided until reflected in the
-> relevant SEP PRs. The migration follows the precedent set by
-> [SEP-2127 → Extensions Track (#2893)](https://github.com/modelcontextprotocol/modelcontextprotocol/pull/2893).
+When an extension is ready to graduate, a new Extensions Track SEP will
+propose it as an official extension, citing this repository as prior art and
+as the working implementation
+[required by SEP-2133](https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/seps/2133-extensions.md#creation).
+This path does not depend on reviving or repurposing any earlier SEP.
 
 ## Why anything changes
 
@@ -43,24 +45,16 @@ refactored SEP-2127 from **Standards Track** to **Extensions Track**:
   "open items" live in the PR description and extension-repo issues, not in the
   SEP text.
 
-We apply the same playbook below.
+That precedent shows how the SEP can point to an extension repository for the
+specification. Here, official extensions will be proposed through new SEPs.
 
-## Per-SEP disposition
+## Earlier proposals
 
 ### SEP-1913 — Trust and Sensitivity Annotations
 
-**Proposed:** becomes the **umbrella / problem-framing** thread. The schema-
-bearing content moves into the extensions below. Options, in order of
-preference:
-
-- **(A, preferred)** Keep the PR open as the framing umbrella; add an intent
-  comment (see [below](#intent-comment)); later, either refactor it to an
-  Extensions Track *charter* that points here (SEP-2127 shape) **or** close it
-  in favor of per-extension Extensions Track SEPs once those are ready.
-- **(B)** Refactor 1913 itself into the `trust-annotations` Extensions Track
-  SEP and spin the others off as siblings.
-- **(C)** Close 1913 outright and open three fresh Extensions Track SEPs. Loses
-  the discussion history's continuity; not preferred.
+[SEP-1913](https://github.com/modelcontextprotocol/modelcontextprotocol/pull/1913)
+is the original umbrella proposal and remains a record of the early design
+discussion.
 
 **Moved into extensions:** `data-labels` (which superseded `trust-annotations`
 on 2026-12-18), `action-metadata`.
@@ -68,12 +62,13 @@ on 2026-12-18), `action-metadata`.
 classification taxonomy (`data-class.v1`) and the `sensitive`/`untrusted` flags
 (`basic.v1`), as optional data-labelling **schemes** carried by `data-labels` —
 not extensions.
-**Parked on the umbrella:** `maliciousActivityHint`,
+**Parked during the original discussion:** `maliciousActivityHint`,
 session-level propagation rules. See [open-questions.md](./open-questions.md).
 
 ### SEP-2061 — Action Security Metadata
 
-**Disposition:** **closed 2026-06-13** in favour of the
+[SEP-2061](https://github.com/modelcontextprotocol/modelcontextprotocol/pull/2061)
+was **closed 2026-06-13** in favour of the
 [`action-metadata`](../specification/draft/action-metadata.mdx) extension.
 SEP-2061 is by [@rreichel3](https://github.com/rreichel3), who is also an IG
 co-facilitator and SEP-1913 co-author, so this was a fold-in, not a collision.
@@ -83,21 +78,20 @@ semantics forward, with SEP-2061 preserved as the origin and credit.
 
 ### SEP-1862 — Tool Resolution (pre-flight checks)
 
-**Current (2026-12-21):** **incubated as an experimental extension.** Pre-flight
-is adapted into
-[`io.modelcontextprotocol/runtime-annotations`](../specification/draft/runtime-annotations.mdx),
-a runtime-annotations extension that adds the `tools/resolve` method. It
-returns core `ToolAnnotations` resolved for one call and, only when the client
-has also negotiated `primitive-annotations`, MAY return resolved schemes the
-client reads. It does not depend on `primitive-annotations`. Static annotations
-remain the conservative fallback. See the 2026-12-21 entry in
-[decisions.md](./decisions.md).
+[SEP-1862](https://github.com/modelcontextprotocol/modelcontextprotocol/pull/1862)
+explored pre-flight checks as a protocol-level change. The 2026-05-28 IG
+meeting treated that as separate from the annotation work, and the
+`data-labels` and `primitive-annotations` extensions do not depend on it.
 
-**Previously (2026-06-10, superseded):** stays Standards Track / core. The
-2026-05-28 IG meeting concluded pre-flight checks were inherently a
-protocol-level change, not an extension, and the other extensions here were
-kept response-level with no dependency on 1862. SEP-2133 now lets extensions
-define methods, so pre-flight can be tested as an extension first.
+The proposed
+[`io.modelcontextprotocol/runtime-annotations`](../specification/draft/runtime-annotations.mdx)
+extension adapts the pre-flight idea as a negotiated extension method,
+`tools/resolve`, with SEP-1862 as its origin. It returns core `ToolAnnotations`
+resolved for one call and, only when the client has also negotiated
+`primitive-annotations`, MAY return resolved schemes the client reads. It does
+not depend on `primitive-annotations`. Static annotations remain the
+conservative fallback. See the 2026-12-21 entry in
+[decisions.md](./decisions.md).
 
 ### Other related SEPs (not owned here)
 
@@ -110,17 +104,16 @@ define methods, so pre-flight can be tested as an extension first.
 
 ## Mapping table
 
-| SEP | Title | Proposed disposition | Extension home |
+| SEP | Title | Relationship to this work | Extension home |
 | :-- | :-- | :-- | :-- |
-| 1913 | Trust & Sensitivity Annotations | Umbrella thread; schema moves to extensions | `data-labels` (+ `schemes/`) |
+| 1913 | Trust & Sensitivity Annotations | Historical umbrella proposal | `data-labels` (+ `schemes/`) |
 | 2061 | Action Security Metadata | **Closed 2026-06-13**; lives as extension | `action-metadata` |
-| 1862 | Tool Resolution (pre-flight) | Incubated as an extension (2026-12-21; previously "stays core") | `runtime-annotations` |
+| 1862 | Tool Resolution (pre-flight) | Origin of the proposed `runtime-annotations` extension | `runtime-annotations` (proposed) |
 | 1984 | Comprehensive Tool Annotations | IG discussion item | — |
 | 2417 | Model Preferences for Tools | IG discussion item | — |
 | 2787 | Tool Call Attestation | Candidate `evidenceRef` scheme | (future) |
 
-## Intent comment
+## Historical intent comments
 
-The text we plan to post on SEP-1913 (and, abbreviated, on SEP-2061) lives in
-[intent-comment.md](./intent-comment.md) so it can be reviewed before posting
-and kept in sync with this document.
+See [intent-comment.md](./intent-comment.md) for the recorded comments on
+SEP-1913 and SEP-2061.

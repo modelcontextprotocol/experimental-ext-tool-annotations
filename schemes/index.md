@@ -26,13 +26,19 @@ schemes can appear on the same object.
 | [Basic flags](./basic/index.md) | `basic.v1` | Example | Earlier `trust-annotations` floor (SEP-1913) |
 | [FIDES information-flow control](./ifc-fides/index.md) | `ifc.fides.v1` | Draft skeleton | [arXiv:2505.23643](https://arxiv.org/abs/2505.23643) |
 | [Data classification](./data-class/index.md) | `data-class.v1` | Draft skeleton | SEP-1913 taxonomy (`class` + regulatory scope) |
+| [Microsoft Purview sensitivity labels](./purview/index.md) | `label.purview.v1` | Proposed | [Issue #16](https://github.com/modelcontextprotocol/experimental-ext-tool-annotations/issues/16) |
+
+## Design patterns
+
+[Authority-issued labels](./authority-labels/index.md) is a non-wire pattern
+for schemes backed by an external labelling authority. It has no scheme
+identifier and is not advertised or sent on the wire.
 
 ### Proposed elsewhere (not in this repository yet)
 
 | Scheme | Identifier | Where | Author |
 | :--- | :--- | :--- | :--- |
 | Derivation lineage | `lineage.derivation.v1` | [PR #12](https://github.com/modelcontextprotocol/experimental-ext-tool-annotations/pull/12) | [@sangaraju1988](https://github.com/sangaraju1988) |
-| Labels issued by an external labelling system of record | `label.authority.v1` | Drafted outside this repository; scheme PR welcome | Matt Leonard |
 | Data lifecycle / erasability | — | [Issue #6](https://github.com/modelcontextprotocol/experimental-ext-tool-annotations/issues/6) | [@cayerbe](https://github.com/cayerbe) |
 
 ### Candidate ideas (no draft)

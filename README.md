@@ -10,6 +10,24 @@
 **Discord:** [#tool-annotations-ig](https://discord.com/channels/1358869848138059966/1482836798517543073)
 **Open work:** [Pull requests](https://github.com/modelcontextprotocol/experimental-ext-tool-annotations/pulls)
 
+## Why this repository exists
+
+MCP has no shared place to experiment with metadata on its primitives: labels on the data a tool returns, annotations on tools, resources and prompts, and annotations resolved for a specific call. Without one, each client, server and industry invents its own, and nothing converges.
+
+This repository is that place. It hosts three experimental extensions:
+
+- **[Data Labels](specification/draft/data-labels.mdx)**: labels on responses, such as sensitivity, provenance or citations.
+- **[Primitive Annotations](specification/draft/primitive-annotations.mdx)**: annotations on tool, resource, resource-template and prompt definitions.
+- **[Runtime Annotations](https://github.com/modelcontextprotocol/experimental-ext-tool-annotations/pull/9)** (proposed): annotations resolved for a specific call before it runs.
+
+Each extension is a thin envelope. The meaning lives in **[schemes](schemes/index.md)**, which anyone can publish here for others to implement. A server can emit several schemes, and a client reads only the ones it understands.
+
+**Who it's for:** teams in regulated industries, enterprises rolling out agents, MCP client and server builders, and researchers working on agent security and privacy.
+
+MCP doesn't mandate any scheme. Schemes that gain real adoption, or that a regulator requires, may be put forward for the core spec through new Extensions Track SEPs.
+
+See the [problem statement](docs/problem-statement.md) for what these extensions aim to enable.
+
 ## Why split the work?
 
 [SEP-1913 (Trust and Sensitivity Annotations)](https://github.com/modelcontextprotocol/modelcontextprotocol/pull/1913)
@@ -100,25 +118,23 @@ as a scheme rather than changing the spec. See the
 Proposed and candidate schemes for both extensions are listed in
 [`schemes/index.md`](schemes/index.md).
 
-## Relationship to SEP-1913
+## From experiments to official extensions
 
-SEP-1913 remains the canonical place to discuss the overall problem framing.
-This repository develops the schema-bearing parts of that proposal as
-independently shippable extensions. When an extension here is ready to graduate,
-an Extensions Track SEP can reference this repo as the prior art and the working
-implementation that SEP-2133 [requires](https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/seps/2133-extensions.md#creation).
+This repository is where the [problem framing](docs/problem-statement.md) and
+the experimental extensions are developed. When an extension is ready to
+graduate, a new Extensions Track SEP will propose it as an official extension
+and cite this repository as prior art and as the working implementation
+[required by SEP-2133](https://github.com/modelcontextprotocol/modelcontextprotocol/blob/main/seps/2133-extensions.md#creation).
 
-For the full per-SEP plan — what happens to SEP-1913, SEP-2061, SEP-1862 and
-others, and the SEP-2127 refactor precedent — see
-[docs/sep-disposition.md](docs/sep-disposition.md).
+Earlier SEPs are [credited as historical context](docs/sep-disposition.md).
+Graduation does not depend on reviving them.
 
 **Out of scope for these extensions** (see [docs/open-questions.md](docs/open-questions.md)):
 
 - **`maliciousActivityHint`** — reviewer concerns are structural (it fires at
   `tools/resolve` before execution can produce evidence; a boolean is the wrong
   granularity for client UX; clients won't trust server self-attestation). If it
-  returns, it is per-`ContentBlock` with spans, on a different clock. It stays
-  on the SEP-1913 umbrella rather than in an extension here.
+  returns, it would be per-`ContentBlock` with spans.
 - **Propagation rules** — sensitivity escalation across session boundaries, and
   the sequence-shape gap (an annotation surface for "this was call N in a
   flagged sequence") remain open. Likely a future extension once the taxonomy
@@ -141,6 +157,6 @@ MAINTAINERS.md                              # IG facilitators
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). Substantive design discussion happens
-on PRs against the relevant `specification/draft/*.mdx` file, in the IG
-Discord, and (for cross-extension concerns) on [SEP-1913](https://github.com/modelcontextprotocol/modelcontextprotocol/pull/1913).
+See [CONTRIBUTING.md](CONTRIBUTING.md). Discuss extension designs on PRs
+against the relevant `specification/draft/*.mdx` file, and cross-extension
+concerns in this repository or the IG Discord.
