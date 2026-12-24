@@ -80,8 +80,18 @@ semantics forward, with SEP-2061 preserved as the origin and credit.
 
 [SEP-1862](https://github.com/modelcontextprotocol/modelcontextprotocol/pull/1862)
 explored pre-flight checks as a protocol-level change. The 2026-05-28 IG
-meeting treated that as separate from the annotation work. The annotation
-extensions do not depend on SEP-1862.
+meeting treated that as separate from the annotation work, and the
+`data-labels` and `primitive-annotations` extensions do not depend on it.
+
+The proposed
+[`io.modelcontextprotocol/runtime-annotations`](../specification/draft/runtime-annotations.mdx)
+extension adapts the pre-flight idea as a negotiated extension method,
+`tools/resolve`, with SEP-1862 as its origin. It returns core `ToolAnnotations`
+resolved for one call and, only when the client has also negotiated
+`primitive-annotations`, MAY return resolved schemes the client reads. It does
+not depend on `primitive-annotations`. Static annotations remain the
+conservative fallback. See the 2026-12-21 entry in
+[decisions.md](./decisions.md).
 
 ### Other related SEPs (not owned here)
 
@@ -98,7 +108,7 @@ extensions do not depend on SEP-1862.
 | :-- | :-- | :-- | :-- |
 | 1913 | Trust & Sensitivity Annotations | Historical umbrella proposal | `data-labels` (+ `schemes/`) |
 | 2061 | Action Security Metadata | **Closed 2026-06-13**; lives as extension | `action-metadata` |
-| 1862 | Tool Resolution (pre-flight) | Separate proposal; no dependency | — |
+| 1862 | Tool Resolution (pre-flight) | Origin of the proposed `runtime-annotations` extension | `runtime-annotations` (proposed) |
 | 1984 | Comprehensive Tool Annotations | IG discussion item | — |
 | 2417 | Model Preferences for Tools | IG discussion item | — |
 | 2787 | Tool Call Attestation | Candidate `evidenceRef` scheme | (future) |

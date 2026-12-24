@@ -76,6 +76,13 @@ Annotations MAY appear in the `_meta` of a `Tool`, `Resource`,
 They MUST NOT appear under this extension key on the enclosing list result,
 execution results, or content blocks.
 
+The one exception is a `tools/resolve` result defined by
+[Runtime Annotations](./runtime-annotations.mdx#optional-composition-with-primitive-annotations).
+When the client advertised both extensions on that request, the result MAY
+carry this envelope with scheme values resolved for that one call, limited to
+schemes the client declared. Runtime Annotations defines how those values
+relate to the definition values.
+
 The value at `_meta["io.modelcontextprotocol/primitive-annotations"]` MUST
 contain a `schemes` object. Each scheme ID appears at most once and maps to any
 valid JSON value defined by that scheme. Several schemes can coexist on one

@@ -1,0 +1,23 @@
+{
+  "jsonrpc": "2.0",
+  "id": 1,
+  "result": {
+    "resultType": "complete",
+    "name": "manage_files",
+    "annotations": {
+      "readOnlyHint": true,
+      "destructiveHint": false,
+      "idempotentHint": true,
+      "openWorldHint": false
+    },
+    "_meta": {
+      "io.modelcontextprotocol/primitive-annotations": {
+        "schemes": {
+          "webmcp.tool-annotations.v1": {
+            "effectHint": "none"
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,406 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "JsonPrimitive": {
+      "type": ["string", "number", "boolean", "null"],
+      "description": "Wire types for the io.modelcontextprotocol/runtime-annotations extension.\n\nThis file is the source of truth for generated JSON Schema and type docs."
+    },
+    "JsonValue": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/JsonPrimitive"
+        },
+        {
+          "$ref": "#/$defs/JsonObject"
+        },
+        {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/JsonValue"
+          }
+        }
+      ]
+    },
+    "JsonObject": {
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/JsonValue"
+      }
+    },
+    "ResolvedToolAnnotations": {
+      "type": "object",
+      "properties": {
+        "readOnlyHint": {
+          "type": "boolean",
+          "description": "True when this invocation does not modify its environment."
+        },
+        "destructiveHint": {
+          "type": "boolean",
+          "description": "True when this invocation may perform destructive updates."
+        },
+        "idempotentHint": {
+          "type": "boolean",
+          "description": "True when repeating this invocation has no additional effect."
+        },
+        "openWorldHint": {
+          "type": "boolean",
+          "description": "True when this invocation may interact with an open world."
+        }
+      },
+      "required": [
+        "readOnlyHint",
+        "destructiveHint",
+        "idempotentHint",
+        "openWorldHint"
+      ],
+      "additionalProperties": false,
+      "description": "Core ToolAnnotations fields whose behavior may be resolved per invocation."
+    },
+    "ToolAnnotations": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "description": "Human-readable tool title. This field is not resolvable."
+        },
+        "readOnlyHint": {
+          "type": "boolean"
+        },
+        "destructiveHint": {
+          "type": "boolean"
+        },
+        "idempotentHint": {
+          "type": "boolean"
+        },
+        "openWorldHint": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": {
+        "description": "Namespaced fields owned by negotiated ToolAnnotations extensions."
+      },
+      "description": "Core ToolAnnotations, included here to type the static tools/list fallback."
+    },
+    "Icon": {
+      "type": "object",
+      "properties": {
+        "src": {
+          "type": "string"
+        },
+        "mimeType": {
+          "type": "string"
+        },
+        "sizes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "theme": {
+          "type": "string",
+          "enum": ["light", "dark"]
+        }
+      },
+      "required": ["src"],
+      "additionalProperties": false
+    },
+    "Tool": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "object"
+            }
+          },
+          "required": ["type"],
+          "additionalProperties": {}
+        },
+        "outputSchema": {
+          "type": "object",
+          "additionalProperties": {}
+        },
+        "annotations": {
+          "$ref": "#/$defs/ToolAnnotations"
+        },
+        "icons": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Icon"
+          }
+        },
+        "_meta": {
+          "type": "object",
+          "additionalProperties": {}
+        }
+      },
+      "required": ["name", "inputSchema"],
+      "additionalProperties": false,
+      "description": "Minimal core Tool shape used by the reference implementation."
+    },
+    "RuntimeAnnotationsToolMetadata": {
+      "type": "object",
+      "properties": {
+        "resolvable": {
+          "type": "boolean",
+          "const": true
+        }
+      },
+      "required": ["resolvable"],
+      "additionalProperties": false,
+      "description": "Per-tool opt-in stored at Tool._meta[\"io.modelcontextprotocol/runtime-annotations\"]."
+    },
+    "ResolvableTool": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "const": "object"
+            }
+          },
+          "required": ["type"],
+          "additionalProperties": {}
+        },
+        "outputSchema": {
+          "type": "object",
+          "additionalProperties": {}
+        },
+        "annotations": {
+          "$ref": "#/$defs/ToolAnnotations"
+        },
+        "icons": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Icon"
+          }
+        },
+        "_meta": {
+          "type": "object",
+          "properties": {
+            "io.modelcontextprotocol/runtime-annotations": {
+              "$ref": "#/$defs/RuntimeAnnotationsToolMetadata"
+            }
+          },
+          "required": ["io.modelcontextprotocol/runtime-annotations"],
+          "additionalProperties": {}
+        }
+      },
+      "required": ["_meta", "inputSchema", "name"],
+      "additionalProperties": false,
+      "description": "A tool from tools/list that opts in to argument-specific resolution."
+    },
+    "RuntimeAnnotationsCapability": {
+      "type": "object",
+      "additionalProperties": {
+        "not": {}
+      },
+      "description": "The extension currently defines no capability settings."
+    },
+    "PrimitiveAnnotationsCapability": {
+      "type": "object",
+      "properties": {
+        "schemes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Scheme IDs the peer emits (server) or reads (client)."
+        }
+      },
+      "required": ["schemes"],
+      "additionalProperties": false,
+      "description": "Settings object of the separate io.modelcontextprotocol/primitive-annotations extension. Typed here only because runtime-annotations can optionally compose with it; runtime-annotations does not require it."
+    },
+    "PrimitiveAnnotationsEnvelope": {
+      "type": "object",
+      "properties": {
+        "schemes": {
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/JsonValue"
+          },
+          "description": "Resolved values keyed by scheme ID. Only schemes the client declared it reads."
+        }
+      },
+      "required": ["schemes"],
+      "additionalProperties": false,
+      "description": "The primitive-annotations envelope, as returned by tools/resolve. Each entry is the scheme's value resolved for this one call."
+    },
+    "RuntimeAnnotationsExtensions": {
+      "type": "object",
+      "properties": {
+        "io.modelcontextprotocol/runtime-annotations": {
+          "$ref": "#/$defs/RuntimeAnnotationsCapability"
+        },
+        "io.modelcontextprotocol/primitive-annotations": {
+          "$ref": "#/$defs/PrimitiveAnnotationsCapability",
+          "description": "Optional: present only when the client also negotiates primitive-annotations."
+        }
+      },
+      "required": ["io.modelcontextprotocol/runtime-annotations"],
+      "additionalProperties": {
+        "$ref": "#/$defs/JsonObject"
+      }
+    },
+    "RuntimeAnnotationsClientCapabilities": {
+      "type": "object",
+      "properties": {
+        "extensions": {
+          "$ref": "#/$defs/RuntimeAnnotationsExtensions"
+        }
+      },
+      "required": ["extensions"],
+      "additionalProperties": {
+        "$ref": "#/$defs/JsonValue"
+      }
+    },
+    "RuntimeAnnotationsRequestMeta": {
+      "type": "object",
+      "properties": {
+        "progressToken": {
+          "type": ["string", "number"]
+        },
+        "io.modelcontextprotocol/protocolVersion": {
+          "type": "string"
+        },
+        "io.modelcontextprotocol/clientCapabilities": {
+          "$ref": "#/$defs/RuntimeAnnotationsClientCapabilities"
+        }
+      },
+      "additionalProperties": {}
+    },
+    "ResolveToolRequestParams": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "Tool name exactly as returned by tools/list."
+        },
+        "arguments": {
+          "$ref": "#/$defs/JsonObject",
+          "description": "Complete arguments intended for the subsequent tools/call request."
+        },
+        "_meta": {
+          "$ref": "#/$defs/RuntimeAnnotationsRequestMeta",
+          "description": "Modern MCP per-request protocol and capability negotiation metadata. Omitted only when using a legacy session whose capabilities were negotiated through initialize."
+        }
+      },
+      "required": ["name", "arguments"],
+      "additionalProperties": false
+    },
+    "ResolveToolRequest": {
+      "type": "object",
+      "properties": {
+        "jsonrpc": {
+          "type": "string",
+          "const": "2.0"
+        },
+        "id": {
+          "type": ["string", "number"]
+        },
+        "method": {
+          "type": "string",
+          "const": "tools/resolve"
+        },
+        "params": {
+          "$ref": "#/$defs/ResolveToolRequestParams"
+        }
+      },
+      "required": ["jsonrpc", "id", "method", "params"],
+      "additionalProperties": false,
+      "description": "Extension-defined tools/resolve request."
+    },
+    "ResolveToolResult": {
+      "type": "object",
+      "properties": {
+        "resultType": {
+          "type": "string",
+          "const": "complete",
+          "description": "Core result discriminator required by the current MCP protocol."
+        },
+        "name": {
+          "type": "string",
+          "description": "Tool name, used only to correlate the result with the request."
+        },
+        "annotations": {
+          "$ref": "#/$defs/ResolvedToolAnnotations",
+          "description": "Core ToolAnnotations behavior hints resolved for this call. This is the baseline and needs no other extension."
+        },
+        "_meta": {
+          "$ref": "#/$defs/RuntimeAnnotationsResultMeta",
+          "description": "Core result metadata plus metadata owned by negotiated extensions."
+        }
+      },
+      "required": ["resultType", "name", "annotations"],
+      "additionalProperties": false,
+      "description": "Runtime annotations for one specific call.\n\nTool identity and schemas remain authoritative from tools/list and therefore cannot appear here."
+    },
+    "RuntimeAnnotationsResultMeta": {
+      "type": "object",
+      "properties": {
+        "io.modelcontextprotocol/primitive-annotations": {
+          "$ref": "#/$defs/PrimitiveAnnotationsEnvelope",
+          "description": "Optional composition with primitive-annotations: scheme values resolved for this call. Present only when the client negotiated primitive-annotations on this request, and limited to the schemes it declared."
+        }
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/JsonObject"
+      }
+    },
+    "ResolveToolResultResponse": {
+      "type": "object",
+      "properties": {
+        "jsonrpc": {
+          "type": "string",
+          "const": "2.0"
+        },
+        "id": {
+          "type": ["string", "number"]
+        },
+        "result": {
+          "$ref": "#/$defs/ResolveToolResult"
+        }
+      },
+      "required": ["jsonrpc", "id", "result"],
+      "additionalProperties": false
+    },
+    "RuntimeAnnotationsServerCapabilities": {
+      "type": "object",
+      "properties": {
+        "extensions": {
+          "$ref": "#/$defs/RuntimeAnnotationsExtensions"
+        }
+      },
+      "required": ["extensions"],
+      "additionalProperties": {
+        "$ref": "#/$defs/JsonValue"
+      }
+    }
+  },
+  "$id": "https://modelcontextprotocol.io/extensions/runtime-annotations/schema.json",
+  "title": "MCP Runtime Annotations Extension",
+  "description": "Wire types for io.modelcontextprotocol/runtime-annotations."
+}

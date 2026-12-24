@@ -8,15 +8,23 @@
     "node": ">=20"
   },
   "scripts": {
-    "check": "npm run format && npm test && npm run test:python",
-    "format": "prettier --check \".github/**/*.yml\" \"package.json\" \"schema/*.schema.json\" \"examples/{data-labels,primitive-annotations}/**\" \"tests/*.test.mjs\"",
-    "format:write": "prettier --write \".github/**/*.yml\" \"package.json\" \"schema/*.schema.json\" \"examples/{data-labels,primitive-annotations}/**\" \"tests/*.test.mjs\"",
-    "test": "node --test tests/*.test.mjs",
-    "test:python": "python3 -m unittest discover -s schemes/data-class/examples/python -t schemes/data-class/examples/python"
+    "build": "tsc -p tsconfig.json",
+    "check": "npm run generate && npm run format && npm run typecheck && npm test && npm run test:python && npm run example",
+    "example": "tsx examples/runtime-annotations/manage-files.ts",
+    "format": "prettier --check \".github/**/*.yml\" \".prettierrc.json\" \"package.json\" \"tsconfig.json\" \"scripts/**/*.ts\" \"src/**/*.ts\" \"tests/**/*.{ts,mjs}\" \"examples/{data-labels,primitive-annotations,runtime-annotations}/**\" \"schema/**/*.json\" \"docs/generated/**/*.md\" \"specification/draft/runtime-annotations.mdx\"",
+    "format:write": "prettier --write \".github/**/*.yml\" \".prettierrc.json\" \"package.json\" \"tsconfig.json\" \"scripts/**/*.ts\" \"src/**/*.ts\" \"tests/**/*.{ts,mjs}\" \"examples/{data-labels,primitive-annotations,runtime-annotations}/**\" \"schema/**/*.json\" \"docs/generated/**/*.md\" \"specification/draft/runtime-annotations.mdx\"",
+    "generate": "tsx scripts/generate-artifacts.ts && prettier --write schema/runtime-annotations.schema.json docs/generated",
+    "test": "tsx --test tests/*.test.ts tests/*.test.mjs",
+    "test:python": "python3 -m unittest discover -s schemes/data-class/examples/python -t schemes/data-class/examples/python",
+    "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "license": "Apache-2.0",
   "devDependencies": {
+    "@types/node": "^22.0.0",
     "ajv": "^8.17.1",
-    "prettier": "^3.6.2"
+    "prettier": "^3.6.2",
+    "ts-json-schema-generator": "^2.4.0",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3"
   }
 }
