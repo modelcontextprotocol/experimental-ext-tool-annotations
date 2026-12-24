@@ -5,7 +5,7 @@ import {
   type ResolveToolRequest,
   type ResolveToolResult,
   type Tool,
-} from "../src/index.js";
+} from "../../src/index.js";
 
 const manageFiles: Tool = {
   name: "manage_files",

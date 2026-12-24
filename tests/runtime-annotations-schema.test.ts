@@ -28,7 +28,7 @@ test("wire examples conform to the generated schema", async () => {
     assert.ok(validate, `missing schema definition ${definition}`);
     const value = JSON.parse(
       await readFile(
-        new URL(`../examples/wire/${file}`, import.meta.url),
+        new URL(`../examples/runtime-annotations/${file}`, import.meta.url),
         "utf8",
       ),
     );
@@ -40,7 +40,7 @@ test("wire examples conform to the generated schema", async () => {
   }
 });
 
-test("resolved schemes use the primitive-annotations envelope", async () => {
+test("scheme values use the primitive-annotations envelope", async () => {
   const load = async (path: string) =>
     JSON.parse(await readFile(new URL(path, import.meta.url), "utf8"));
   const envelope = await load("../schema/primitive-annotations.schema.json");
@@ -52,16 +52,22 @@ test("resolved schemes use the primitive-annotations envelope", async () => {
   assert.ok(validateEnvelope);
 
   const response = await load(
-    "../examples/wire/resolve-response-with-schemes.json",
+    "../examples/runtime-annotations/resolve-response-with-schemes.json",
   );
-  const resolved =
-    response.result._meta["io.modelcontextprotocol/primitive-annotations"];
-  assert.equal(
-    validateEnvelope(resolved),
-    true,
-    ajv.errorsText(validateEnvelope.errors),
+  const tool = await load(
+    "../examples/runtime-annotations/resolvable-tool.json",
   );
-  for (const value of Object.values(resolved.schemes)) {
-    assert.equal(validateScheme(value), true);
+  for (const envelopeValue of [
+    response.result._meta["io.modelcontextprotocol/primitive-annotations"],
+    tool._meta["io.modelcontextprotocol/primitive-annotations"],
+  ]) {
+    assert.equal(
+      validateEnvelope(envelopeValue),
+      true,
+      ajv.errorsText(validateEnvelope.errors),
+    );
+    for (const value of Object.values(envelopeValue.schemes)) {
+      assert.equal(validateScheme(value), true);
+    }
   }
 });

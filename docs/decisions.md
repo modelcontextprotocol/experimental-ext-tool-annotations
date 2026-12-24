@@ -87,9 +87,8 @@ not named or linked.
 > **Superseded** by the 2026-12-21 entry "Pre-flight (SEP-1862) incubates as a
 > runtime-annotations extension". Kept for history.
 
-**Decision.** These extensions are response-level and do not depend on Runtime
-Annotations (then SEP-1862 pre-flight). SEP-1862 remains a core/Standards-Track
-protocol change.
+**Decision.** These extensions are response-level and do not depend on Tool
+Resolution. SEP-1862 remains a core/Standards-Track protocol change.
 
 **Rationale.** The 2026-05-28 IG meeting concluded pre-flight is inherently a
 protocol-level change, not an extension.
@@ -219,7 +218,9 @@ answers the SEP-1862 review concern that a returned `Tool` could change
 `inputSchema` after arguments were chosen. Graduation to core is still possible
 through a later SEP once implementations validate the design.
 
-The extension was drafted in #9 as `io.modelcontextprotocol/tool-resolution`
-and renamed to `runtime-annotations` before merging, because the name should
-describe what it surfaces rather than the mechanism. The `tools/resolve`
+The extension was drafted in
+[PR #9](https://github.com/modelcontextprotocol/experimental-ext-tool-annotations/pull/9)
+as `io.modelcontextprotocol/tool-resolution` and renamed to
+`runtime-annotations` during review, because the name should describe what it
+surfaces rather than the mechanism. The `tools/resolve`
 method keeps its SEP-1862 name.
