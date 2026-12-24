@@ -333,6 +333,9 @@ Rules:
    says SHOULD) because the result answers one client's request.
 3. The value MUST be a Primitive Annotations envelope: an object containing only
    a `schemes` object. Each scheme value follows that scheme's own definition.
+   Primitive Annotations explicitly allows this placement on `tools/resolve`
+   results; see its
+   [definition metadata](./primitive-annotations.mdx#definition-metadata) rules.
 4. A resolved scheme value replaces the static definition value for that scheme,
    for this call only. A declared scheme that is absent from the result keeps
    its static definition value.
