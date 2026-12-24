@@ -77,10 +77,10 @@ also change between resolution and execution.
 ## Reference Implementation
 
 [PR #9](https://github.com/modelcontextprotocol/experimental-ext-tool-annotations/pull/9)
-contains the in-progress TypeScript reference implementation, fixtures,
-schema, and tests. The prototype is being updated to match the proposed
-scheme behavior. An implementation in an official MCP SDK is still required
-before Extensions Track review.
+contains the TypeScript reference implementation, fixtures, schema, and
+tests, including resolved Primitive Annotations schemes for negotiated
+clients. An implementation in an official MCP SDK is still required before
+Extensions Track review.
 
 ## Acknowledgments
 
